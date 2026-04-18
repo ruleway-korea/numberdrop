@@ -8,5 +8,6 @@ export function useGhostColumn() {
   return {
     column,
     row,
+    label: `Column ${column}`,
   };
 }

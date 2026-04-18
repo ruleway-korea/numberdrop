@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GameScreen } from "@/components/GameScreen";
 import { useGameStore } from "@/store/gameStore";
@@ -28,5 +28,16 @@ describe("GameScreen", () => {
     const view = render(<GameScreen />);
 
     expect(view.UNSAFE_getByType(SafeAreaView)).toBeTruthy();
+  });
+
+  it("updates the selected column label when a column hit area is pressed", () => {
+    const view = render(<GameScreen />);
+    const getAllByA11yLabel = (label: string) => view.getAllByLabelText(label);
+
+    const columns = getAllByA11yLabel("column-hit-area");
+
+    fireEvent.press(columns[3]);
+
+    expect(screen.getByText("Column 3")).toBeTruthy();
   });
 });

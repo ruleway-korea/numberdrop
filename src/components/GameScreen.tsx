@@ -14,6 +14,7 @@ export function GameScreen() {
   const bestScore = useGameStore((state) => state.bestScore);
   const currentBlock = useGameStore((state) => state.currentBlock);
   const nextQueue = useGameStore((state) => state.nextQueue);
+  const selectedColumn = useGameStore((state) => state.selectedColumn);
   const { startRun, commitDrop, setSelectedColumn } = useGameActions();
   const ghost = useGhostColumn();
 
@@ -25,10 +26,17 @@ export function GameScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <HUD score={score} bestScore={bestScore} nextQueue={nextQueue} />
-        <ActiveBlock currentBlock={currentBlock} nextQueue={nextQueue} />
+        <ActiveBlock
+          currentBlock={currentBlock}
+          nextQueue={nextQueue}
+          selectedColumn={selectedColumn}
+          selectedColumnLabel={ghost.label}
+          onDrop={commitDrop}
+        />
         <Board
           ghostColumn={ghost.column}
           ghostRow={ghost.row}
+          ghostLabel={ghost.label}
           onSelectColumn={setSelectedColumn}
           onCommitColumn={commitDrop}
         />

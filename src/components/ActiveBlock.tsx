@@ -1,10 +1,13 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { theme } from "@/constants/theme";
 import { getTilePalette } from "@/constants/tiles";
 
 type ActiveBlockProps = {
   currentBlock: number | null;
   nextQueue: number[];
+  selectedColumn: number;
+  selectedColumnLabel: string;
+  onDrop: (column: number) => void;
 };
 
 function TileChip({ label, value }: { label?: string; value: number | null }) {
@@ -31,10 +34,29 @@ function TileChip({ label, value }: { label?: string; value: number | null }) {
   );
 }
 
-export function ActiveBlock({ currentBlock, nextQueue }: ActiveBlockProps) {
+export function ActiveBlock({
+  currentBlock,
+  nextQueue,
+  selectedColumn,
+  selectedColumnLabel,
+  onDrop,
+}: ActiveBlockProps) {
   return (
     <View style={styles.container}>
-      <TileChip label="Active" value={currentBlock} />
+      <View style={styles.activeSection}>
+        <TileChip label="Active" value={currentBlock} />
+        <View style={styles.aimSection}>
+          <Text style={styles.aimLabel}>Aiming</Text>
+          <Text style={styles.aimValue}>{selectedColumnLabel}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onDrop(selectedColumn)}
+            style={styles.dropButton}
+          >
+            <Text style={styles.dropButtonText}>Drop</Text>
+          </Pressable>
+        </View>
+      </View>
       <View style={styles.nextSection}>
         <Text style={styles.nextLabel}>Next</Text>
         <View style={styles.nextQueue}>
@@ -53,9 +75,12 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "stretch",
     gap: theme.spacing.lg,
     padding: theme.spacing.md,
+  },
+  activeSection: {
+    gap: theme.spacing.md,
   },
   tileGroup: {
     gap: theme.spacing.xs,
@@ -71,6 +96,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: theme.spacing.sm,
     alignItems: "flex-end",
+    justifyContent: "center",
   },
   nextLabel: {
     color: theme.colors.textPrimary,
@@ -99,5 +125,31 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: theme.colors.textSecondary,
+  },
+  aimSection: {
+    alignItems: "flex-start",
+    gap: theme.spacing.xs,
+  },
+  aimLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  aimValue: {
+    color: theme.colors.textPrimary,
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  dropButton: {
+    backgroundColor: theme.colors.textPrimary,
+    borderRadius: theme.radius.pill,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+  },
+  dropButtonText: {
+    color: theme.colors.background,
+    fontSize: 14,
+    fontWeight: "800",
   },
 });

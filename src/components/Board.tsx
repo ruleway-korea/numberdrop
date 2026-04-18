@@ -7,6 +7,7 @@ import { useGameStore } from "@/store/gameStore";
 type BoardProps = {
   ghostColumn: number;
   ghostRow: number | null;
+  ghostLabel: string;
   onSelectColumn: (column: number) => void;
   onCommitColumn: (column: number) => void;
 };
@@ -23,6 +24,7 @@ function shouldShowGhost(
 export function Board({
   ghostColumn,
   ghostRow,
+  ghostLabel,
   onSelectColumn,
   onCommitColumn,
 }: BoardProps) {
@@ -40,6 +42,24 @@ export function Board({
             style={styles.columnLabelButton}
           >
             <Text style={styles.columnLabelText}>{column + 1}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.columnHitAreas}>
+        {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
+          <Pressable
+            key={`hit-area-${column}`}
+            accessibilityLabel="column-hit-area"
+            accessibilityHint={`Aim at ${ghostLabel}`}
+            accessibilityRole="button"
+            onPress={() => onSelectColumn(column)}
+            onLongPress={() => onCommitColumn(column)}
+            style={[
+              styles.columnHitArea,
+              column === ghostColumn ? styles.selectedColumnHitArea : null,
+            ]}
+          >
+            <Text style={styles.columnHitAreaText}>{column}</Text>
           </Pressable>
         ))}
       </View>
@@ -115,6 +135,28 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     gap: theme.spacing.xs,
+  },
+  columnHitAreas: {
+    flexDirection: "row",
+    gap: theme.spacing.xs,
+  },
+  columnHitArea: {
+    flex: 1,
+    alignItems: "center",
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.panelMuted,
+    paddingVertical: theme.spacing.sm,
+  },
+  selectedColumnHitArea: {
+    borderColor: theme.colors.ghost,
+    backgroundColor: theme.colors.panelMuted,
+  },
+  columnHitAreaText: {
+    color: theme.colors.textSecondary,
+    fontSize: 11,
+    fontWeight: "700",
+    opacity: 0,
   },
   cell: {
     flex: 1,

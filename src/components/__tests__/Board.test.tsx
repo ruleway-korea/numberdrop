@@ -18,6 +18,7 @@ describe("Board", () => {
       <Board
         ghostColumn={0}
         ghostRow={null}
+        ghostLabel="Column 0"
         onSelectColumn={jest.fn()}
         onCommitColumn={jest.fn()}
       />,
