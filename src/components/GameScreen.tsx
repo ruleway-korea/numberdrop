@@ -1,0 +1,51 @@
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import { Board } from "@/components/Board";
+import { ActiveBlock } from "@/components/ActiveBlock";
+import { HUD } from "@/components/HUD";
+import { theme } from "@/constants/theme";
+import { useGameActions } from "@/features/game/useGameActions";
+import { useGhostColumn } from "@/features/game/useGhostColumn";
+import { useGameStore } from "@/store/gameStore";
+
+export function GameScreen() {
+  const score = useGameStore((state) => state.score);
+  const bestScore = useGameStore((state) => state.bestScore);
+  const currentBlock = useGameStore((state) => state.currentBlock);
+  const nextQueue = useGameStore((state) => state.nextQueue);
+  const board = useGameStore((state) => state.board);
+  const { startRun, commitDrop, setSelectedColumn } = useGameActions();
+  const ghost = useGhostColumn();
+
+  useEffect(() => {
+    startRun();
+  }, [startRun]);
+
+  return (
+    <View style={styles.safeArea}>
+      <View style={styles.container}>
+        <HUD score={score} bestScore={bestScore} />
+        <ActiveBlock currentBlock={currentBlock} nextQueue={nextQueue} />
+        <Board
+          board={board}
+          ghostColumn={ghost.column}
+          ghostRow={ghost.row}
+          onSelectColumn={setSelectedColumn}
+          onCommitColumn={commitDrop}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  container: {
+    flex: 1,
+    gap: theme.spacing.lg,
+    padding: theme.spacing.lg,
+  },
+});

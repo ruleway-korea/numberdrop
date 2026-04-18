@@ -1,0 +1,71 @@
+import { StyleSheet, Text, View } from "react-native";
+import { theme } from "@/constants/theme";
+
+type HUDProps = {
+  score: number;
+  bestScore: number;
+};
+
+function StatCard({ label, value }: { label: string; value: number }) {
+  return (
+    <View style={styles.statCard}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+}
+
+export function HUD({ score, bestScore }: HUDProps) {
+  return (
+    <View style={styles.container}>
+      <View style={styles.titleWrap}>
+        <Text style={styles.title}>Number Drop</Text>
+        <Text style={styles.subtitle}>Drop tiles, chain merges, build score.</Text>
+      </View>
+      <View style={styles.statsRow}>
+        <StatCard label="Score" value={score} />
+        <StatCard label="Best" value={bestScore} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    gap: theme.spacing.md,
+  },
+  titleWrap: {
+    gap: theme.spacing.xs,
+  },
+  title: {
+    color: theme.colors.textPrimary,
+    fontSize: 32,
+    fontWeight: "800",
+  },
+  subtitle: {
+    color: theme.colors.textSecondary,
+    fontSize: 14,
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: theme.spacing.sm,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: theme.colors.panel,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+  },
+  statLabel: {
+    color: theme.colors.textOnAccent,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  statValue: {
+    color: theme.colors.textOnAccent,
+    fontSize: 24,
+    fontWeight: "800",
+  },
+});

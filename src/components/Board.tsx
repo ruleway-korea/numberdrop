@@ -1,0 +1,146 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { BOARD_COLUMNS } from "@/engine/constants";
+import type { Board as BoardState } from "@/engine/types";
+import { theme } from "@/constants/theme";
+import { getTilePalette } from "@/constants/tiles";
+
+type BoardProps = {
+  board: BoardState;
+  ghostColumn: number;
+  ghostRow: number | null;
+  onSelectColumn: (column: number) => void;
+  onCommitColumn: (column: number) => void;
+};
+
+function shouldShowGhost(
+  rowIndex: number,
+  columnIndex: number,
+  ghostColumn: number,
+  ghostRow: number | null,
+) {
+  return ghostRow !== null && rowIndex === ghostRow && columnIndex === ghostColumn;
+}
+
+export function Board({
+  board,
+  ghostColumn,
+  ghostRow,
+  onSelectColumn,
+  onCommitColumn,
+}: BoardProps) {
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.columnLabels}>
+        {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
+          <Pressable
+            key={`header-${column}`}
+            accessibilityRole="button"
+            onPress={() => onSelectColumn(column)}
+            onLongPress={() => onCommitColumn(column)}
+            style={styles.columnLabelButton}
+          >
+            <Text style={styles.columnLabelText}>{column + 1}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.board}>
+        {board.map((row, rowIndex) => (
+          <View key={`row-${rowIndex}`} style={styles.row}>
+            {row.map((value, columnIndex) => {
+              const palette = getTilePalette(value);
+              const showGhost = shouldShowGhost(rowIndex, columnIndex, ghostColumn, ghostRow);
+
+              return (
+                <Pressable
+                  key={`cell-${rowIndex}-${columnIndex}`}
+                  accessibilityRole="button"
+                  onPress={() => onSelectColumn(columnIndex)}
+                  onLongPress={() => onCommitColumn(columnIndex)}
+                  style={[
+                    styles.cell,
+                    palette
+                      ? {
+                          backgroundColor: palette.background,
+                        }
+                      : styles.emptyCell,
+                    showGhost ? styles.ghostCell : null,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.cellText,
+                      palette ? { color: palette.text } : styles.emptyCellText,
+                    ]}
+                  >
+                    {value ?? ""}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      <Text style={styles.hint}>Tap a column to aim. Long press a column to drop.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: {
+    gap: theme.spacing.sm,
+  },
+  columnLabels: {
+    flexDirection: "row",
+    gap: theme.spacing.xs,
+  },
+  columnLabelButton: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.panelMuted,
+    paddingVertical: theme.spacing.xs,
+  },
+  columnLabelText: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  board: {
+    backgroundColor: theme.colors.panel,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.sm,
+    gap: theme.spacing.xs,
+  },
+  row: {
+    flexDirection: "row",
+    gap: theme.spacing.xs,
+  },
+  cell: {
+    flex: 1,
+    aspectRatio: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.radius.sm,
+    minHeight: 44,
+  },
+  emptyCell: {
+    backgroundColor: theme.colors.emptyTile,
+  },
+  ghostCell: {
+    borderColor: theme.colors.ghost,
+    borderWidth: 2,
+  },
+  cellText: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  emptyCellText: {
+    color: "transparent",
+  },
+  hint: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    textAlign: "center",
+  },
+});
