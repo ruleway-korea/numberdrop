@@ -33,14 +33,6 @@ export type EffectEvent =
       value: TileValue;
     }
   | {
-      type: "move";
-      fromRow: number;
-      fromColumn: number;
-      toRow: number;
-      toColumn: number;
-      value: TileValue;
-    }
-  | {
       type: "merge";
       row: number;
       column: number;
