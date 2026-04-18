@@ -4,7 +4,11 @@ import type { TileValue } from "@/engine/types";
 export type RandomSource = () => number;
 export type SpawnWeights = { 2: number; 4: number; 8: number };
 
-const DEFAULT_SPAWN_WEIGHTS: SpawnWeights = { 2: 0.55, 4: 0.3, 8: 0.15 };
+export const DEFAULT_SPAWN_WEIGHTS: SpawnWeights = {
+  2: 0.55,
+  4: 0.3,
+  8: 0.15,
+};
 
 export function pickSpawnValue(
   random: RandomSource,

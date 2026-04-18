@@ -1,4 +1,4 @@
-import type { SpawnWeights } from "@/engine/spawn";
+import { DEFAULT_SPAWN_WEIGHTS, type SpawnWeights } from "@/engine/spawn";
 
 export type BalanceConfig = {
   spawnWeights: SpawnWeights;
@@ -6,11 +6,11 @@ export type BalanceConfig = {
 };
 
 export const defaultBalanceConfig: BalanceConfig = {
-  spawnWeights: { 2: 0.55, 4: 0.3, 8: 0.15 },
+  spawnWeights: { ...DEFAULT_SPAWN_WEIGHTS },
   allowContinue: true,
 };
 
-type BalanceConfigFetcher = () => Promise<BalanceConfig>;
+type BalanceConfigFetcher = () => Promise<unknown>;
 const EXPECTED_TOTAL_WEIGHT = 1;
 const TOTAL_WEIGHT_TOLERANCE = 0.000001;
 

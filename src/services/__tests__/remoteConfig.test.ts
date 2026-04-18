@@ -18,7 +18,7 @@ describe("remote balance config", () => {
     const config = await getRemoteBalanceConfig(async () => ({
       allowContinue: "yes",
       spawnWeights: { 2: 0.4, 4: 0.3, 8: 0.3 },
-    }) as never);
+    }));
 
     expect(config).toEqual(defaultBalanceConfig);
   });
@@ -27,7 +27,15 @@ describe("remote balance config", () => {
     const config = await getRemoteBalanceConfig(async () => ({
       allowContinue: true,
       spawnWeights: { 2: 0.4, 4: 0.3, 8: 0.5 },
-    }) as never);
+    }));
+
+    expect(config).toEqual(defaultBalanceConfig);
+  });
+
+  it("returns defaults when fetched config omits spawn weights", async () => {
+    const config = await getRemoteBalanceConfig(async () => ({
+      allowContinue: true,
+    }));
 
     expect(config).toEqual(defaultBalanceConfig);
   });
