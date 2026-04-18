@@ -1,0 +1,103 @@
+import { create } from "zustand";
+import { createEmptyBoard } from "@/engine/board";
+import { BOARD_COLUMNS } from "@/engine/constants";
+import { createSpawnQueue, pickSpawnValue } from "@/engine/spawn";
+import { runTurn } from "@/engine/runTurn";
+import type { SessionPhase, TileValue, TurnInput } from "@/engine/types";
+
+type PreviewQueue = TurnInput["nextQueue"];
+
+export type GameState = {
+  board: ReturnType<typeof createEmptyBoard>;
+  phase: SessionPhase;
+  score: number;
+  bestScore: number;
+  currentBlock: TileValue | null;
+  nextQueue: PreviewQueue;
+  selectedColumn: number;
+  startRun: () => void;
+  setSelectedColumn: (column: number) => void;
+  commitDrop: (column: number) => void;
+  restart: () => void;
+};
+
+function toPreviewQueue(queue: TileValue[]): PreviewQueue {
+  if (queue.length === 0) {
+    throw new Error("gameStore requires a non-empty spawn queue");
+  }
+
+  return queue as PreviewQueue;
+}
+
+function createRunState(random: () => number) {
+  return {
+    board: createEmptyBoard(),
+    phase: "aiming" as const,
+    score: 0,
+    currentBlock: pickSpawnValue(random),
+    nextQueue: toPreviewQueue(createSpawnQueue(random)),
+    selectedColumn: 0,
+  };
+}
+
+export const useGameStore = create<GameState>((set, get) => ({
+  board: createEmptyBoard(),
+  phase: "ready",
+  score: 0,
+  bestScore: 0,
+  currentBlock: null,
+  nextQueue: [2, 2],
+  selectedColumn: 0,
+  startRun: () => {
+    set((state) => ({
+      ...state,
+      ...createRunState(Math.random),
+    }));
+  },
+  setSelectedColumn: (column) => {
+    if (!Number.isInteger(column) || column < 0 || column >= BOARD_COLUMNS) {
+      return;
+    }
+
+    set({ selectedColumn: column });
+  },
+  commitDrop: (column) => {
+    const state = get();
+
+    if (state.phase !== "aiming" || state.currentBlock === null) {
+      return;
+    }
+
+    const result = runTurn({
+      board: state.board,
+      column,
+      currentBlock: state.currentBlock,
+      nextQueue: state.nextQueue,
+      random: Math.random,
+    });
+
+    if (result.invalidMove && !result.gameOver) {
+      set({
+        phase: "aiming",
+        selectedColumn: column,
+      });
+      return;
+    }
+
+    const score = state.score + result.scoreDelta;
+    const bestScore = Math.max(state.bestScore, score);
+
+    set({
+      board: result.board,
+      phase: result.gameOver ? "gameOver" : "aiming",
+      score,
+      bestScore,
+      currentBlock: result.currentBlock,
+      nextQueue: result.nextQueue,
+      selectedColumn: column,
+    });
+  },
+  restart: () => {
+    get().startRun();
+  },
+}));
