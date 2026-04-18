@@ -20,10 +20,11 @@ describe("runTurn", () => {
     expect(result.scoreDelta).toBe(4);
     expect(result.currentBlock).toBe(4);
     expect(result.nextQueue).toEqual([8, 2]);
+    expect(result.invalidMove).toBe(false);
     expect(result.gameOver).toBe(false);
   });
 
-  it("preserves the existing queue reference when the column is full", () => {
+  it("rejects a full selected column without ending the game when another column is open", () => {
     const board = createEmptyBoard();
     const nextQueue: TurnInput["nextQueue"] = [4, 8];
 
@@ -39,8 +40,35 @@ describe("runTurn", () => {
       random: () => 0.1,
     });
 
+    expect(result.board).toEqual(board);
     expect(result.nextQueue).toBe(nextQueue);
-    expect(result.gameOver).toBe(true);
+    expect(result.currentBlock).toBe(2);
+    expect(result.invalidMove).toBe(true);
+    expect(result.gameOver).toBe(false);
+  });
+
+  it("throws when the selected column is out of range", () => {
+    const board = createEmptyBoard();
+
+    expect(() =>
+      runTurn({
+        board,
+        column: -1,
+        currentBlock: 2,
+        nextQueue: [4, 8],
+        random: () => 0.1,
+      }),
+    ).toThrow("column must be between 0 and 5");
+
+    expect(() =>
+      runTurn({
+        board,
+        column: 6,
+        currentBlock: 2,
+        nextQueue: [4, 8],
+        random: () => 0.1,
+      }),
+    ).toThrow("column must be between 0 and 5");
   });
 
   it("rejects an empty next queue before it can return an undefined currentBlock", () => {

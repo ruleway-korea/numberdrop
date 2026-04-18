@@ -1,4 +1,5 @@
 import { cloneBoard } from "@/engine/board";
+import { BOARD_COLUMNS } from "@/engine/constants";
 import { resolveDropRow } from "@/engine/drop";
 import { resolveMerges } from "@/engine/merge";
 import { getScoreForMerge } from "@/engine/score";
@@ -10,10 +11,19 @@ export function runTurn(input: TurnInput): TurnResult {
     throw new Error("runTurn requires a non-empty nextQueue");
   }
 
+  if (!Number.isInteger(input.column) || input.column < 0 || input.column >= BOARD_COLUMNS) {
+    throw new RangeError(`runTurn column must be between 0 and ${BOARD_COLUMNS - 1}`);
+  }
+
   const nextBoard = cloneBoard(input.board);
   const dropRow = resolveDropRow(nextBoard, input.column);
 
   if (dropRow === null) {
+    const hasLegalMove = Array.from(
+      { length: BOARD_COLUMNS },
+      (_, column) => resolveDropRow(nextBoard, column) !== null,
+    ).some(Boolean);
+
     return {
       board: nextBoard,
       scoreDelta: 0,
@@ -21,7 +31,8 @@ export function runTurn(input: TurnInput): TurnResult {
       currentBlock: input.currentBlock,
       nextQueue: input.nextQueue,
       effects: [],
-      gameOver: true,
+      invalidMove: true,
+      gameOver: !hasLegalMove,
     };
   }
 
@@ -44,6 +55,7 @@ export function runTurn(input: TurnInput): TurnResult {
     currentBlock: nextCurrentBlock,
     nextQueue: replenishedQueue,
     effects: mergeResult.effects,
+    invalidMove: false,
     gameOver: false,
   };
 }

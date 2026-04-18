@@ -45,5 +45,6 @@ export type TurnResult = {
   currentBlock: TileValue;
   nextQueue: [TileValue, ...TileValue[]];
   effects: EffectEvent[];
+  invalidMove: boolean;
   gameOver: boolean;
 };
