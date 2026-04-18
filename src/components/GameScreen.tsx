@@ -18,8 +18,15 @@ export function GameScreen() {
   const currentBlock = useGameStore((state) => state.currentBlock);
   const nextQueue = useGameStore((state) => state.nextQueue);
   const selectedColumn = useGameStore((state) => state.selectedColumn);
+  const hydrateBestScore = useGameStore((state) => state.hydrateBestScore);
   const { startRun, restart, commitDrop, setSelectedColumn } = useGameActions();
   const ghost = useGhostColumn();
+
+  useEffect(() => {
+    if (bestScore === 0) {
+      void hydrateBestScore();
+    }
+  }, [bestScore, hydrateBestScore]);
 
   useEffect(() => {
     if (phase === "ready") {

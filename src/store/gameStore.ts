@@ -4,6 +4,7 @@ import { BOARD_COLUMNS } from "@/engine/constants";
 import { createSpawnQueue, pickSpawnValue } from "@/engine/spawn";
 import { runTurn } from "@/engine/runTurn";
 import type { SessionPhase, TileValue, TurnInput } from "@/engine/types";
+import { loadBestScore, saveBestScore } from "@/services/storage";
 
 type PreviewQueue = TurnInput["nextQueue"];
 
@@ -15,6 +16,7 @@ export type GameState = {
   currentBlock: TileValue | null;
   nextQueue: PreviewQueue;
   selectedColumn: number;
+  hydrateBestScore: () => Promise<void>;
   startRun: () => void;
   setSelectedColumn: (column: number) => void;
   commitDrop: (column: number) => void;
@@ -48,6 +50,17 @@ export const useGameStore = create<GameState>((set, get) => ({
   currentBlock: null,
   nextQueue: [2, 2],
   selectedColumn: 0,
+  hydrateBestScore: async () => {
+    const storedBestScore = await loadBestScore();
+
+    if (storedBestScore === null) {
+      return;
+    }
+
+    set((state) => ({
+      bestScore: Math.max(state.bestScore, storedBestScore),
+    }));
+  },
   startRun: () => {
     set((state) => ({
       ...state,
@@ -92,6 +105,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const score = state.score + result.scoreDelta;
     const bestScore = Math.max(state.bestScore, score);
+    const hasNewBestScore = bestScore > state.bestScore;
 
     set({
       board: result.board,
@@ -102,6 +116,10 @@ export const useGameStore = create<GameState>((set, get) => ({
       nextQueue: result.nextQueue,
       selectedColumn: column,
     });
+
+    if (hasNewBestScore) {
+      void saveBestScore(bestScore);
+    }
   },
   restart: () => {
     get().startRun();
