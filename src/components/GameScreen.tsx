@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { SafeAreaView, StyleSheet, View } from "react-native";
 import { Board } from "@/components/Board";
 import { ActiveBlock } from "@/components/ActiveBlock";
 import { HUD } from "@/components/HUD";
@@ -21,7 +21,7 @@ export function GameScreen() {
   }, [startRun]);
 
   return (
-    <View style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <HUD score={score} bestScore={bestScore} nextQueue={nextQueue} />
         <ActiveBlock currentBlock={currentBlock} nextQueue={nextQueue} />
@@ -32,7 +32,7 @@ export function GameScreen() {
           onCommitColumn={commitDrop}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

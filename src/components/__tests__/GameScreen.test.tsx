@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
+import { SafeAreaView } from "react-native";
 import { GameScreen } from "@/components/GameScreen";
 import { useGameStore } from "@/store/gameStore";
 
@@ -21,5 +22,11 @@ describe("GameScreen", () => {
 
     expect(useGameStore.getState().phase).toBe("aiming");
     expect(useGameStore.getState().currentBlock).not.toBeNull();
+  });
+
+  it("renders inside a safe-area container", () => {
+    const view = render(<GameScreen />);
+
+    expect(view.UNSAFE_getByType(SafeAreaView)).toBeTruthy();
   });
 });
