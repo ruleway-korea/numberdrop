@@ -29,3 +29,21 @@ export type EffectEvent =
       type: "combo";
       comboLevel: number;
     };
+
+export type TurnInput = {
+  board: Board;
+  column: number;
+  currentBlock: TileValue;
+  nextQueue: TileValue[];
+  random: () => number;
+};
+
+export type TurnResult = {
+  board: Board;
+  scoreDelta: number;
+  comboLevel: number;
+  currentBlock: TileValue;
+  nextQueue: TileValue[];
+  effects: EffectEvent[];
+  gameOver: boolean;
+};
