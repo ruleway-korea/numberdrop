@@ -1,15 +1,4 @@
-export type TileValue =
-  | 2
-  | 4
-  | 8
-  | 16
-  | 32
-  | 64
-  | 128
-  | 256
-  | 512
-  | 1024
-  | 2048;
+export type TileValue = number;
 
 export type Cell = TileValue | null;
 
