@@ -23,9 +23,22 @@ const mockedSubmitScore = submitScore as jest.MockedFunction<typeof submitScore>
 const mockedShowRewardedContinue =
   showRewardedContinue as jest.MockedFunction<typeof showRewardedContinue>;
 
+function createDeferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+
+  const promise = new Promise<T>((innerResolve, innerReject) => {
+    resolve = innerResolve;
+    reject = innerReject;
+  });
+
+  return { promise, resolve, reject };
+}
+
 describe("gameStore", () => {
   beforeEach(() => {
     useGameStore.setState(useGameStore.getInitialState(), true);
+    jest.clearAllMocks();
     mockedTrackEvent.mockResolvedValue(undefined);
     mockedSubmitScore.mockResolvedValue(undefined);
     mockedShowRewardedContinue.mockResolvedValue(false);
@@ -157,7 +170,64 @@ describe("gameStore", () => {
     await useGameStore.getState().continueRun();
 
     expect(useGameStore.getState().phase).toBe("aiming");
-    expect(mockedTrackEvent).toHaveBeenCalledWith("continue_used");
+    expect(mockedTrackEvent).toHaveBeenCalledWith("continue_used", {
+      score: 42,
+    });
+  });
+
+  it("ignores a rewarded continue that resolves after restart", async () => {
+    const deferredContinue = createDeferred<boolean>();
+    mockedShowRewardedContinue.mockReturnValueOnce(deferredContinue.promise);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      phase: "gameOver",
+      score: 42,
+      bestScore: 100,
+      currentBlock: 4,
+      nextQueue: [2, 4],
+      selectedColumn: 2,
+    }));
+
+    const pendingContinue = useGameStore.getState().continueRun();
+
+    useGameStore.getState().restart();
+
+    deferredContinue.resolve(true);
+    await pendingContinue;
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("aiming");
+    expect(state.score).toBe(0);
+    expect(mockedTrackEvent).not.toHaveBeenCalled();
+  });
+
+  it("deduplicates in-flight continue requests", async () => {
+    const deferredContinue = createDeferred<boolean>();
+    mockedShowRewardedContinue.mockReturnValueOnce(deferredContinue.promise);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      phase: "gameOver",
+      score: 42,
+      bestScore: 100,
+      currentBlock: 4,
+      nextQueue: [2, 4],
+      selectedColumn: 2,
+    }));
+
+    const firstContinue = useGameStore.getState().continueRun();
+    const secondContinue = useGameStore.getState().continueRun();
+
+    deferredContinue.resolve(true);
+    await Promise.all([firstContinue, secondContinue]);
+
+    expect(mockedShowRewardedContinue).toHaveBeenCalledTimes(1);
+    expect(mockedTrackEvent).toHaveBeenCalledTimes(1);
+    expect(mockedTrackEvent).toHaveBeenCalledWith("continue_used", {
+      score: 42,
+    });
   });
 
   it("tracks run end and submits score when a drop ends the run", async () => {
@@ -197,5 +267,62 @@ describe("gameStore", () => {
       bestScore: 24,
     });
     expect(mockedSubmitScore).toHaveBeenCalledWith(12);
+  });
+
+  it("swallows synchronous side-effect throws on game over", () => {
+    mockedTrackEvent.mockImplementationOnce(() => {
+      throw new Error("analytics sync failure");
+    });
+    mockedSubmitScore.mockImplementationOnce(() => {
+      throw new Error("leaderboard sync failure");
+    });
+
+    const board = createEmptyBoard();
+
+    for (let row = 0; row < board.length; row += 1) {
+      for (let column = 0; column < BOARD_COLUMNS; column += 1) {
+        setTileAt(board, row, column, 2);
+      }
+    }
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 12,
+      bestScore: 24,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 0,
+    }));
+
+    expect(() => {
+      useGameStore.getState().commitDrop(0);
+    }).not.toThrow();
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("gameOver");
+    expect(state.score).toBe(12);
+  });
+
+  it("swallows synchronous analytics throws after a successful continue", async () => {
+    mockedShowRewardedContinue.mockResolvedValueOnce(true);
+    mockedTrackEvent.mockImplementationOnce(() => {
+      throw new Error("analytics sync failure");
+    });
+
+    useGameStore.setState((state) => ({
+      ...state,
+      phase: "gameOver",
+      score: 42,
+      bestScore: 100,
+      currentBlock: 4,
+      nextQueue: [2, 4],
+      selectedColumn: 2,
+    }));
+
+    await expect(useGameStore.getState().continueRun()).resolves.toBeUndefined();
+    expect(useGameStore.getState().phase).toBe("aiming");
   });
 });

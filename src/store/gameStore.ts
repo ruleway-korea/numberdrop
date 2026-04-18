@@ -46,11 +46,20 @@ function createRunState(random: () => number) {
   };
 }
 
-function swallowRejection(promise: Promise<unknown>) {
-  void promise.catch(() => undefined);
+function runNonBlocking(effect: () => Promise<unknown> | unknown) {
+  try {
+    void Promise.resolve(effect()).catch(() => undefined);
+  } catch {
+    // Ignore service failures and keep gameplay responsive.
+  }
 }
 
-export const useGameStore = create<GameState>((set, get) => ({
+export const useGameStore = create<GameState>((set, get) => {
+  let runSessionId = 0;
+  let activeContinueRequestId: number | null = null;
+  let continueRequestSequence = 0;
+
+  return ({
   board: createEmptyBoard(),
   phase: "ready",
   score: 0,
@@ -70,6 +79,9 @@ export const useGameStore = create<GameState>((set, get) => ({
     }));
   },
   startRun: () => {
+    runSessionId += 1;
+    activeContinueRequestId = null;
+
     set((state) => ({
       ...state,
       ...createRunState(Math.random),
@@ -126,20 +138,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
 
     if (hasNewBestScore) {
-      void saveBestScore(bestScore);
+      runNonBlocking(() => saveBestScore(bestScore));
     }
 
     if (result.gameOver) {
-      swallowRejection(trackEvent("run_ended", { score, bestScore }));
-      swallowRejection(submitScore(score));
+      runNonBlocking(() => trackEvent("run_ended", { score, bestScore }));
+      runNonBlocking(() => submitScore(score));
     }
   },
   continueRun: async () => {
     const state = get();
 
-    if (state.phase !== "gameOver") {
+    if (state.phase !== "gameOver" || activeContinueRequestId !== null) {
       return;
     }
+
+    const requestId = continueRequestSequence + 1;
+    continueRequestSequence = requestId;
+    activeContinueRequestId = requestId;
+    const expectedRunSessionId = runSessionId;
+    const expectedScore = state.score;
 
     let rewarded = false;
 
@@ -147,16 +165,27 @@ export const useGameStore = create<GameState>((set, get) => ({
       rewarded = await showRewardedContinue();
     } catch {
       rewarded = false;
+    } finally {
+      if (activeContinueRequestId === requestId) {
+        activeContinueRequestId = null;
+      }
     }
 
-    if (!rewarded) {
+    const latestState = get();
+
+    if (
+      !rewarded ||
+      runSessionId !== expectedRunSessionId ||
+      latestState.phase !== "gameOver"
+    ) {
       return;
     }
 
     set({ phase: "aiming" });
-    swallowRejection(trackEvent("continue_used"));
+    runNonBlocking(() => trackEvent("continue_used", { score: expectedScore }));
   },
   restart: () => {
     get().startRun();
   },
-}));
+  });
+});
