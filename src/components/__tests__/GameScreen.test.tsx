@@ -41,6 +41,6 @@ describe("GameScreen", () => {
 
     fireEvent.press(view.getByLabelText("Column 4 hit area"));
 
-    expect(screen.getByText("Column 3")).toBeTruthy();
+    expect(screen.getByText("Column 4")).toBeTruthy();
   });
 });
