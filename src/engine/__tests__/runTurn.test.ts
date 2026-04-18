@@ -21,4 +21,24 @@ describe("runTurn", () => {
     expect(result.nextQueue).toEqual([8, 2]);
     expect(result.gameOver).toBe(false);
   });
+
+  it("preserves the existing queue reference when the column is full", () => {
+    const board = createEmptyBoard();
+    const nextQueue = [4, 8];
+
+    for (let row = 0; row < board.length; row += 1) {
+      setTileAt(board, row, 0, 2);
+    }
+
+    const result = runTurn({
+      board,
+      column: 0,
+      currentBlock: 2,
+      nextQueue,
+      random: () => 0.1,
+    });
+
+    expect(result.nextQueue).toBe(nextQueue);
+    expect(result.gameOver).toBe(true);
+  });
 });

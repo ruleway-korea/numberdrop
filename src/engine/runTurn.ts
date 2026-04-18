@@ -15,7 +15,7 @@ export function runTurn(input: TurnInput): TurnResult {
       scoreDelta: 0,
       comboLevel: 0,
       currentBlock: input.currentBlock,
-      nextQueue: [...input.nextQueue],
+      nextQueue: input.nextQueue,
       effects: [],
       gameOver: true,
     };
