@@ -63,4 +63,20 @@ describe("GameScreen", () => {
     expect(useGameStore.getState().phase).toBe("aiming");
     expect(screen.queryByText("Final Score")).toBeNull();
   });
+
+  it("opens and closes the help sheet from the HUD", () => {
+    render(<GameScreen />);
+
+    expect(screen.queryByText("How to Play")).toBeNull();
+
+    fireEvent.press(screen.getByRole("button", { name: "Help" }));
+
+    expect(screen.getByText("How to Play")).toBeTruthy();
+    expect(screen.getByText("1. Pick a column")).toBeTruthy();
+    expect(screen.getByText("3. Watch the next queue")).toBeTruthy();
+
+    fireEvent.press(screen.getByRole("button", { name: "Close help" }));
+
+    expect(screen.queryByText("How to Play")).toBeNull();
+  });
 });

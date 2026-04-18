@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Board } from "@/components/Board";
 import { ActiveBlock } from "@/components/ActiveBlock";
 import { FXLayer } from "@/components/FXLayer";
 import { HUD } from "@/components/HUD";
+import { HowToPlaySheet } from "@/components/HowToPlaySheet";
 import { ResultModal } from "@/components/ResultModal";
 import { theme } from "@/constants/theme";
 import { useGameActions } from "@/features/game/useGameActions";
@@ -12,6 +13,7 @@ import { useGhostColumn } from "@/features/game/useGhostColumn";
 import { useGameStore } from "@/store/gameStore";
 
 export function GameScreen() {
+  const [helpVisible, setHelpVisible] = useState(false);
   const phase = useGameStore((state) => state.phase);
   const score = useGameStore((state) => state.score);
   const bestScore = useGameStore((state) => state.bestScore);
@@ -37,7 +39,7 @@ export function GameScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <HUD score={score} bestScore={bestScore} nextQueue={nextQueue} />
+        <HUD score={score} bestScore={bestScore} nextQueue={nextQueue} onOpenHelp={() => setHelpVisible(true)} />
         <ActiveBlock
           currentBlock={currentBlock}
           nextQueue={nextQueue}
@@ -53,6 +55,7 @@ export function GameScreen() {
           onCommitColumn={commitDrop}
         />
         <FXLayer />
+        <HowToPlaySheet visible={helpVisible} onClose={() => setHelpVisible(false)} />
         <ResultModal
           visible={phase === "gameOver"}
           score={score}
