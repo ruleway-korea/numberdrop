@@ -64,7 +64,13 @@ export const useGameStore = create<GameState>((set, get) => ({
   commitDrop: (column) => {
     const state = get();
 
-    if (state.phase !== "aiming" || state.currentBlock === null) {
+    if (
+      !Number.isInteger(column) ||
+      column < 0 ||
+      column >= BOARD_COLUMNS ||
+      state.phase !== "aiming" ||
+      state.currentBlock === null
+    ) {
       return;
     }
 
