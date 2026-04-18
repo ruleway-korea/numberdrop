@@ -1,11 +1,34 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createEmptyBoard, setTileAt } from "@/engine/board";
 import { BOARD_COLUMNS } from "@/engine/constants";
+import { showRewardedContinue } from "@/services/ads";
+import { trackEvent } from "@/services/analytics";
+import { submitScore } from "@/services/leaderboard";
 import { useGameStore } from "@/store/gameStore";
+
+jest.mock("@/services/analytics", () => ({
+  trackEvent: jest.fn(async () => undefined),
+}));
+
+jest.mock("@/services/leaderboard", () => ({
+  submitScore: jest.fn(async () => undefined),
+}));
+
+jest.mock("@/services/ads", () => ({
+  showRewardedContinue: jest.fn(async () => false),
+}));
+
+const mockedTrackEvent = trackEvent as jest.MockedFunction<typeof trackEvent>;
+const mockedSubmitScore = submitScore as jest.MockedFunction<typeof submitScore>;
+const mockedShowRewardedContinue =
+  showRewardedContinue as jest.MockedFunction<typeof showRewardedContinue>;
 
 describe("gameStore", () => {
   beforeEach(() => {
     useGameStore.setState(useGameStore.getInitialState(), true);
+    mockedTrackEvent.mockResolvedValue(undefined);
+    mockedSubmitScore.mockResolvedValue(undefined);
+    mockedShowRewardedContinue.mockResolvedValue(false);
   });
 
   it("starts a run with current block, queue, and aiming phase", () => {
@@ -93,5 +116,86 @@ describe("gameStore", () => {
     expect(after.currentBlock).toBe(snapshot.currentBlock);
     expect(after.nextQueue).toBe(snapshot.nextQueue);
     expect(after.selectedColumn).toBe(snapshot.selectedColumn);
+  });
+
+  it("keeps gameOver phase when rewarded continue is unavailable", async () => {
+    useGameStore.setState((state) => ({
+      ...state,
+      phase: "gameOver",
+      score: 42,
+      bestScore: 100,
+      currentBlock: 4,
+      nextQueue: [2, 4],
+      selectedColumn: 2,
+    }));
+
+    await useGameStore.getState().continueRun();
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("gameOver");
+    expect(state.score).toBe(42);
+    expect(state.bestScore).toBe(100);
+    expect(state.currentBlock).toBe(4);
+    expect(state.nextQueue).toEqual([2, 4]);
+    expect(state.selectedColumn).toBe(2);
+  });
+
+  it("returns to aiming and tracks continue when rewarded continue succeeds", async () => {
+    mockedShowRewardedContinue.mockResolvedValueOnce(true);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      phase: "gameOver",
+      score: 42,
+      bestScore: 100,
+      currentBlock: 4,
+      nextQueue: [2, 4],
+      selectedColumn: 2,
+    }));
+
+    await useGameStore.getState().continueRun();
+
+    expect(useGameStore.getState().phase).toBe("aiming");
+    expect(mockedTrackEvent).toHaveBeenCalledWith("continue_used");
+  });
+
+  it("tracks run end and submits score when a drop ends the run", async () => {
+    mockedTrackEvent.mockRejectedValueOnce(new Error("analytics offline"));
+    mockedSubmitScore.mockRejectedValueOnce(new Error("leaderboard offline"));
+
+    const board = createEmptyBoard();
+
+    for (let row = 0; row < board.length; row += 1) {
+      for (let column = 0; column < BOARD_COLUMNS; column += 1) {
+        setTileAt(board, row, column, 2);
+      }
+    }
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 12,
+      bestScore: 24,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 0,
+    }));
+
+    expect(() => {
+      useGameStore.getState().commitDrop(0);
+    }).not.toThrow();
+
+    await Promise.resolve();
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("gameOver");
+    expect(mockedTrackEvent).toHaveBeenCalledWith("run_ended", {
+      score: 12,
+      bestScore: 24,
+    });
+    expect(mockedSubmitScore).toHaveBeenCalledWith(12);
   });
 });

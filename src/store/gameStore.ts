@@ -4,6 +4,9 @@ import { BOARD_COLUMNS } from "@/engine/constants";
 import { createSpawnQueue, pickSpawnValue } from "@/engine/spawn";
 import { runTurn } from "@/engine/runTurn";
 import type { SessionPhase, TileValue, TurnInput } from "@/engine/types";
+import { showRewardedContinue } from "@/services/ads";
+import { trackEvent } from "@/services/analytics";
+import { submitScore } from "@/services/leaderboard";
 import { loadBestScore, saveBestScore } from "@/services/storage";
 
 type PreviewQueue = TurnInput["nextQueue"];
@@ -20,6 +23,7 @@ export type GameState = {
   startRun: () => void;
   setSelectedColumn: (column: number) => void;
   commitDrop: (column: number) => void;
+  continueRun: () => Promise<void>;
   restart: () => void;
 };
 
@@ -40,6 +44,10 @@ function createRunState(random: () => number) {
     nextQueue: toPreviewQueue(createSpawnQueue(random)),
     selectedColumn: 0,
   };
+}
+
+function swallowRejection(promise: Promise<unknown>) {
+  void promise.catch(() => undefined);
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -120,6 +128,33 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (hasNewBestScore) {
       void saveBestScore(bestScore);
     }
+
+    if (result.gameOver) {
+      swallowRejection(trackEvent("run_ended", { score, bestScore }));
+      swallowRejection(submitScore(score));
+    }
+  },
+  continueRun: async () => {
+    const state = get();
+
+    if (state.phase !== "gameOver") {
+      return;
+    }
+
+    let rewarded = false;
+
+    try {
+      rewarded = await showRewardedContinue();
+    } catch {
+      rewarded = false;
+    }
+
+    if (!rewarded) {
+      return;
+    }
+
+    set({ phase: "aiming" });
+    swallowRejection(trackEvent("continue_used"));
   },
   restart: () => {
     get().startRun();
