@@ -34,7 +34,7 @@ export type TurnInput = {
   board: Board;
   column: number;
   currentBlock: TileValue;
-  nextQueue: TileValue[];
+  nextQueue: [TileValue, ...TileValue[]];
   random: () => number;
 };
 
@@ -43,7 +43,7 @@ export type TurnResult = {
   scoreDelta: number;
   comboLevel: number;
   currentBlock: TileValue;
-  nextQueue: TileValue[];
+  nextQueue: [TileValue, ...TileValue[]];
   effects: EffectEvent[];
   gameOver: boolean;
 };

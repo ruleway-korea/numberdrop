@@ -6,6 +6,10 @@ import { pickSpawnValue } from "@/engine/spawn";
 import type { TurnInput, TurnResult } from "@/engine/types";
 
 export function runTurn(input: TurnInput): TurnResult {
+  if (!Array.isArray(input.nextQueue) || input.nextQueue.length === 0) {
+    throw new Error("runTurn requires a non-empty nextQueue");
+  }
+
   const nextBoard = cloneBoard(input.board);
   const dropRow = resolveDropRow(nextBoard, input.column);
 
@@ -31,7 +35,7 @@ export function runTurn(input: TurnInput): TurnResult {
     0,
   );
   const [nextCurrentBlock, ...remainingQueue] = input.nextQueue;
-  const replenishedQueue = [...remainingQueue, pickSpawnValue(input.random)];
+  const replenishedQueue = [...remainingQueue, pickSpawnValue(input.random)] as unknown as TurnResult["nextQueue"];
 
   return {
     board: mergeResult.board,
