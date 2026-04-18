@@ -32,11 +32,14 @@ describe("GameScreen", () => {
 
   it("updates the selected column label when a column hit area is pressed", () => {
     const view = render(<GameScreen />);
-    const getAllByA11yLabel = (label: string) => view.getAllByLabelText(label);
+    const columnLabels = Array.from({ length: 6 }, (_, column) => `Column ${column + 1} hit area`);
 
-    const columns = getAllByA11yLabel("column-hit-area");
+    expect(new Set(columnLabels).size).toBe(6);
+    columnLabels.forEach((label) => {
+      expect(view.getByLabelText(label)).toBeTruthy();
+    });
 
-    fireEvent.press(columns[3]);
+    fireEvent.press(view.getByLabelText("Column 4 hit area"));
 
     expect(screen.getByText("Column 3")).toBeTruthy();
   });

@@ -49,8 +49,8 @@ export function Board({
         {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
           <Pressable
             key={`hit-area-${column}`}
-            accessibilityLabel="column-hit-area"
-            accessibilityHint={`Aim at ${ghostLabel}`}
+            accessibilityLabel={`Column ${column + 1} hit area`}
+            accessibilityHint={`Tap column ${column + 1} to aim. Long press column ${column + 1} to drop.`}
             accessibilityRole="button"
             onPress={() => onSelectColumn(column)}
             onLongPress={() => onCommitColumn(column)}
