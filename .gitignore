@@ -5,3 +5,5 @@ ios/
 dist/
 coverage/
 .superpowers/
+.playwright-mcp/
+*.log
