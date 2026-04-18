@@ -28,8 +28,6 @@ export type SessionPhase =
 export type EffectEvent =
   | {
       type: "spawn";
-      row: number;
-      column: number;
       value: TileValue;
     }
   | {

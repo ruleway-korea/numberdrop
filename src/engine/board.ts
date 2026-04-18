@@ -19,11 +19,9 @@ export function getColumnHeight(board: Board, column: number): number {
   let height = 0;
 
   for (let row = BOARD_ROWS - 1; row >= 0; row -= 1) {
-    if (board[row][column] === null) {
-      break;
+    if (board[row][column] !== null) {
+      height += 1;
     }
-
-    height += 1;
   }
 
   return height;
