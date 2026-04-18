@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
-import { SafeAreaView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { GameScreen } from "@/components/GameScreen";
 import { useGameStore } from "@/store/gameStore";
 
