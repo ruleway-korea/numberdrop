@@ -43,4 +43,24 @@ describe("GameScreen", () => {
 
     expect(screen.getByText("Column 4")).toBeTruthy();
   });
+
+  it("shows the result modal with a try again action when the run is over", () => {
+    useGameStore.setState({
+      ...useGameStore.getState(),
+      phase: "gameOver",
+      score: 128,
+      bestScore: 256,
+    });
+
+    render(<GameScreen />);
+
+    expect(screen.getByText("Final Score")).toBeTruthy();
+    expect(screen.getAllByText("128").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("256").length).toBeGreaterThan(0);
+
+    fireEvent.press(screen.getByRole("button", { name: "Try Again" }));
+
+    expect(useGameStore.getState().phase).toBe("aiming");
+    expect(screen.queryByText("Final Score")).toBeNull();
+  });
 });
