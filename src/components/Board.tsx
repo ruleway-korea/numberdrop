@@ -1,11 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BOARD_COLUMNS } from "@/engine/constants";
-import type { Board as BoardState } from "@/engine/types";
 import { theme } from "@/constants/theme";
 import { getTilePalette } from "@/constants/tiles";
+import { useGameStore } from "@/store/gameStore";
 
 type BoardProps = {
-  board: BoardState;
   ghostColumn: number;
   ghostRow: number | null;
   onSelectColumn: (column: number) => void;
@@ -22,12 +21,13 @@ function shouldShowGhost(
 }
 
 export function Board({
-  board,
   ghostColumn,
   ghostRow,
   onSelectColumn,
   onCommitColumn,
 }: BoardProps) {
+  const board = useGameStore((state) => state.board);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.columnLabels}>

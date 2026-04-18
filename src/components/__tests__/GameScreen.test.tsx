@@ -13,7 +13,7 @@ describe("GameScreen", () => {
 
     expect(screen.getByText("Score")).toBeTruthy();
     expect(screen.getByText("Best")).toBeTruthy();
-    expect(screen.getByText("Next")).toBeTruthy();
+    expect(screen.getAllByText("Next")).toHaveLength(2);
   });
 
   it("starts a run on mount", () => {

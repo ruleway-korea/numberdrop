@@ -4,6 +4,7 @@ import { theme } from "@/constants/theme";
 type HUDProps = {
   score: number;
   bestScore: number;
+  nextQueue: number[];
 };
 
 function StatCard({ label, value }: { label: string; value: number }) {
@@ -15,7 +16,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function HUD({ score, bestScore }: HUDProps) {
+export function HUD({ score, bestScore, nextQueue }: HUDProps) {
   return (
     <View style={styles.container}>
       <View style={styles.titleWrap}>
@@ -25,6 +26,10 @@ export function HUD({ score, bestScore }: HUDProps) {
       <View style={styles.statsRow}>
         <StatCard label="Score" value={score} />
         <StatCard label="Best" value={bestScore} />
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>Next</Text>
+          <Text style={styles.queueValue}>{nextQueue.join(" ")}</Text>
+        </View>
       </View>
     </View>
   );
@@ -66,6 +71,11 @@ const styles = StyleSheet.create({
   statValue: {
     color: theme.colors.textOnAccent,
     fontSize: 24,
+    fontWeight: "800",
+  },
+  queueValue: {
+    color: theme.colors.textOnAccent,
+    fontSize: 18,
     fontWeight: "800",
   },
 });
