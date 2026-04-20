@@ -40,14 +40,16 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(60, 58, 50, 0.6)",
+    backgroundColor: "rgba(8, 8, 10, 0.68)",
     padding: theme.spacing.lg,
   },
   card: {
     width: "100%",
     maxWidth: 360,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: "rgba(255, 220, 172, 0.14)",
+    backgroundColor: "rgba(37, 31, 31, 0.98)",
     padding: theme.spacing.xl,
     gap: theme.spacing.lg,
     alignItems: "center",
@@ -55,7 +57,7 @@ const styles = StyleSheet.create({
   title: {
     color: theme.colors.textPrimary,
     fontSize: 28,
-    fontWeight: "800",
+    fontWeight: "900",
   },
   statRow: {
     width: "100%",
@@ -64,14 +66,14 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.panelMuted,
+    borderRadius: theme.radius.lg,
+    backgroundColor: "rgba(255,255,255,0.06)",
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
     alignItems: "center",
   },
   statLabel: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.accentSoft,
     fontSize: 12,
     fontWeight: "700",
     textTransform: "uppercase",
@@ -84,7 +86,7 @@ const styles = StyleSheet.create({
   button: {
     minWidth: 160,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.textPrimary,
+    backgroundColor: theme.colors.accent,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm,
     alignItems: "center",
@@ -92,6 +94,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: theme.colors.textOnAccent,
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "900",
   },
 });

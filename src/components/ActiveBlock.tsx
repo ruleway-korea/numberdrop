@@ -19,11 +19,7 @@ function TileChip({ label, value }: { label?: string; value: number | null }) {
       <View
         style={[
           styles.tileChip,
-          palette
-            ? {
-                backgroundColor: palette.background,
-              }
-            : styles.emptyChip,
+          palette ? { backgroundColor: palette.background } : styles.emptyChip,
         ]}
       >
         <Text style={[styles.tileValue, palette ? { color: palette.text } : styles.emptyText]}>
@@ -44,10 +40,15 @@ export function ActiveBlock({
   return (
     <View style={styles.container}>
       <View style={styles.activeSection}>
-        <TileChip label="Active" value={currentBlock} />
-        <View style={styles.aimSection}>
-          <Text style={styles.aimLabel}>Aiming</Text>
-          <Text style={styles.aimValue}>{selectedColumnLabel}</Text>
+        <TileChip label="Active Tile" value={currentBlock} />
+      </View>
+      <View style={styles.aimPanel}>
+        <Text style={styles.aimLabel}>Aiming</Text>
+        <Text style={styles.aimValue}>{selectedColumnLabel}</Text>
+        <Text style={styles.aimCopy}>
+          Set up a vertical merge now. Your next queue can bridge into a stronger chain if you keep the center lane open.
+        </Text>
+        <View style={styles.ctaRow}>
           <Pressable
             accessibilityRole="button"
             onPress={() => onDrop(selectedColumn)}
@@ -55,6 +56,7 @@ export function ActiveBlock({
           >
             <Text style={styles.dropButtonText}>Drop</Text>
           </Pressable>
+          <Text style={styles.alertText}>Board pressure rising</Text>
         </View>
       </View>
       <View style={styles.nextSection}>
@@ -71,15 +73,23 @@ export function ActiveBlock({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colors.panelMuted,
-    borderRadius: theme.radius.lg,
+    backgroundColor: "rgba(41, 33, 31, 0.92)",
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 153, 0.12)",
     flexDirection: "row",
-    justifyContent: "space-between",
+    flexWrap: "wrap",
     alignItems: "stretch",
-    gap: theme.spacing.lg,
-    padding: theme.spacing.md,
+    gap: theme.spacing.md,
+    padding: theme.spacing.lg,
+    shadowColor: theme.colors.shadow,
+    shadowOpacity: 0.28,
+    shadowOffset: { width: 0, height: 16 },
+    shadowRadius: 28,
+    elevation: 12,
   },
   activeSection: {
+    width: 120,
     gap: theme.spacing.md,
   },
   tileGroup: {
@@ -87,21 +97,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   groupLabel: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.accentSoft,
     fontSize: 12,
     fontWeight: "700",
     textTransform: "uppercase",
+    letterSpacing: 1.5,
   },
   nextSection: {
-    flex: 1,
+    width: "100%",
     gap: theme.spacing.sm,
-    alignItems: "flex-end",
+    alignItems: "flex-start",
     justifyContent: "center",
   },
   nextLabel: {
-    color: theme.colors.textPrimary,
+    color: theme.colors.textSecondary,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   nextQueue: {
     flexDirection: "row",
@@ -110,46 +121,77 @@ const styles = StyleSheet.create({
   tileChip: {
     minWidth: 56,
     minHeight: 56,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
+    shadowColor: theme.colors.shadow,
+    shadowOpacity: 0.22,
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 20,
+    elevation: 6,
   },
   tileValue: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "900",
   },
   emptyChip: {
     backgroundColor: theme.colors.emptyTile,
   },
   emptyText: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.textMuted,
   },
-  aimSection: {
+  aimPanel: {
+    flex: 1,
     alignItems: "flex-start",
     gap: theme.spacing.xs,
   },
   aimLabel: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.accentSoft,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
     textTransform: "uppercase",
+    letterSpacing: 2,
   },
   aimValue: {
     color: theme.colors.textPrimary,
-    fontSize: 18,
-    fontWeight: "800",
+    fontSize: 24,
+    fontWeight: "900",
+  },
+  aimCopy: {
+    color: theme.colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: theme.spacing.xs,
+    maxWidth: 230,
+  },
+  ctaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.md,
+    marginTop: theme.spacing.sm,
   },
   dropButton: {
-    backgroundColor: theme.colors.textPrimary,
+    backgroundColor: theme.colors.accent,
     borderRadius: theme.radius.pill,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.sm,
+    shadowColor: theme.colors.accentStrong,
+    shadowOpacity: 0.4,
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 20,
+    elevation: 8,
   },
   dropButtonText: {
-    color: theme.colors.background,
-    fontSize: 14,
+    color: theme.colors.textOnAccent,
+    fontSize: 18,
+    fontWeight: "900",
+    textTransform: "uppercase",
+  },
+  alertText: {
+    color: theme.colors.danger,
+    fontSize: 12,
     fontWeight: "800",
   },
 });

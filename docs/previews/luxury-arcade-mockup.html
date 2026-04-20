@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Number Drop Luxury Arcade Mock</title>
+    <style>
+      :root {
+        --bg-1: #120f12;
+        --bg-2: #241b1b;
+        --bg-3: #3a271c;
+        --panel: rgba(34, 28, 28, 0.78);
+        --panel-2: rgba(62, 46, 37, 0.88);
+        --panel-edge: rgba(255, 219, 166, 0.16);
+        --gold: #f5b55f;
+        --gold-soft: #ffd9a4;
+        --amber: #ff944d;
+        --text: #fff7eb;
+        --muted: #d7c2a5;
+        --slot: #241d1c;
+        --glow: 0 0 0 1px rgba(255, 220, 172, 0.08), 0 22px 44px rgba(0, 0, 0, 0.42);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 20% 0%, rgba(255, 184, 92, 0.22), transparent 34%),
+          radial-gradient(circle at 100% 18%, rgba(216, 105, 57, 0.18), transparent 28%),
+          linear-gradient(180deg, var(--bg-3) 0%, var(--bg-2) 26%, var(--bg-1) 100%);
+        color: var(--text);
+        font-family: "Trebuchet MS", "Avenir Next", Arial, sans-serif;
+      }
+
+      .phone {
+        width: 430px;
+        height: 932px;
+        padding: 24px 22px 28px;
+        border-radius: 42px;
+        background:
+          radial-gradient(circle at 50% -10%, rgba(255, 194, 110, 0.18), transparent 32%),
+          linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+        box-shadow:
+          0 0 0 10px #0d0b0d,
+          0 0 0 12px rgba(255, 213, 155, 0.08),
+          0 30px 90px rgba(0, 0, 0, 0.55);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 80% 10%, rgba(255, 208, 145, 0.08), transparent 24%),
+          radial-gradient(circle at 10% 26%, rgba(255, 153, 82, 0.08), transparent 24%);
+        pointer-events: none;
+      }
+
+      .screen {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 18px;
+      }
+
+      .hero,
+      .action,
+      .board-shell {
+        border: 1px solid var(--panel-edge);
+        box-shadow: var(--glow);
+      }
+
+      .hero {
+        padding: 20px;
+        border-radius: 28px;
+        background:
+          linear-gradient(180deg, rgba(92, 66, 49, 0.96), rgba(27, 23, 23, 0.9)),
+          var(--panel);
+      }
+
+      .hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--gold-soft);
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        opacity: 0.85;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 38px;
+        line-height: 0.95;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+      }
+
+      .tagline {
+        margin: 10px 0 0;
+        color: var(--muted);
+        max-width: 220px;
+        line-height: 1.35;
+        font-size: 14px;
+      }
+
+      .help {
+        border: 1px solid rgba(255, 231, 191, 0.18);
+        border-radius: 999px;
+        color: var(--text);
+        padding: 10px 14px;
+        font-weight: 800;
+        font-size: 13px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      }
+
+      .stats {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr;
+        gap: 12px;
+      }
+
+      .stat {
+        border-radius: 20px;
+        padding: 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      }
+
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--gold-soft);
+        opacity: 0.9;
+      }
+
+      .value {
+        margin-top: 8px;
+        font-size: 30px;
+        font-weight: 900;
+      }
+
+      .queue {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .mini {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        font-weight: 900;
+        color: #fff;
+      }
+
+      .mini.a { background: linear-gradient(180deg, #ffcf7c, #e5922d); color: #2a1609; }
+      .mini.b { background: linear-gradient(180deg, #ff9c70, #c95b30); }
+      .mini.c { background: linear-gradient(180deg, #ffe49d, #c6a949); color: #372302; }
+
+      .action {
+        padding: 18px;
+        border-radius: 28px;
+        background: linear-gradient(180deg, rgba(45, 35, 30, 0.95), rgba(25, 21, 20, 0.95));
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 16px;
+      }
+
+      .active-card {
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(255, 194, 114, 0.2), rgba(255, 194, 114, 0.05));
+        padding: 14px;
+      }
+
+      .active-card .label {
+        color: var(--gold-soft);
+      }
+
+      .active-tile {
+        margin-top: 10px;
+        height: 92px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        font-size: 42px;
+        font-weight: 900;
+        background: linear-gradient(180deg, #ffd891, #e39b35);
+        color: #2b1508;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+      }
+
+      .action-copy {
+        display: grid;
+        gap: 10px;
+        align-content: center;
+      }
+
+      .aim-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: var(--gold-soft);
+      }
+
+      .aim-value {
+        font-size: 30px;
+        font-weight: 900;
+      }
+
+      .microcopy {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .cta-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px;
+      }
+
+      .drop {
+        border-radius: 999px;
+        padding: 14px 24px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        color: #2e1607;
+        background: linear-gradient(180deg, #ffd480 0%, #ff9d42 100%);
+        box-shadow: 0 12px 24px rgba(255, 150, 66, 0.32), inset 0 1px 0 rgba(255,255,255,0.4);
+      }
+
+      .danger {
+        color: #ffbf8d;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .board-shell {
+        padding: 18px 18px 14px;
+        border-radius: 34px;
+        background:
+          linear-gradient(180deg, rgba(89, 60, 42, 0.95) 0%, rgba(32, 25, 24, 0.98) 100%);
+      }
+
+      .board-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .board-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--gold-soft);
+      }
+
+      .combo {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 189, 96, 0.14);
+        color: var(--gold-soft);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .chip {
+        height: 32px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: #fbe9cc;
+        background: rgba(255,255,255,0.08);
+      }
+
+      .chip.sel {
+        background: linear-gradient(180deg, rgba(255, 195, 112, 0.28), rgba(255, 150, 68, 0.16));
+        box-shadow: inset 0 0 0 1px rgba(255, 214, 160, 0.25);
+      }
+
+      .grid {
+        padding: 10px;
+        border-radius: 26px;
+        background: rgba(18, 16, 17, 0.78);
+        display: grid;
+        gap: 8px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+      }
+
+      .cell {
+        height: 54px;
+        border-radius: 18px;
+        background: var(--slot);
+        box-shadow: inset 0 1px 1px rgba(255,255,255,0.03);
+      }
+
+      .tile {
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 22px;
+      }
+
+      .t2 { background: linear-gradient(180deg, #ffe0a6, #df9b35); color: #2e1907; }
+      .t4 { background: linear-gradient(180deg, #ffbe8f, #d96a3b); color: #fff8f0; }
+      .t8 { background: linear-gradient(180deg, #ffd7a1, #c28d29); color: #281305; }
+      .t16 { background: linear-gradient(180deg, #f7f1e6, #d0ba8f); color: #322419; }
+      .ghost {
+        outline: 2px solid rgba(255, 206, 129, 0.7);
+        outline-offset: -2px;
+      }
+
+      .footer {
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .sheet {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        border-radius: 30px;
+        background: linear-gradient(180deg, rgba(69, 50, 38, 0.96), rgba(26, 22, 22, 0.98));
+        border: 1px solid rgba(255, 220, 172, 0.14);
+        padding: 16px 18px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      }
+
+      .sheet-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 900;
+      }
+
+      .sheet-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .sheet-card {
+        border-radius: 18px;
+        padding: 12px;
+        background: rgba(255,255,255,0.05);
+      }
+
+      .sheet-card strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+
+      .sheet-card span {
+        color: var(--muted);
+        line-height: 1.4;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <div class="screen">
+        <section class="hero">
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow">Precision Merge Arcade</p>
+              <h1>Number<br />Drop</h1>
+              <p class="tagline">Build controlled chains, protect your lanes, and cash in huge combo turns.</p>
+            </div>
+            <div class="help">Help</div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Score</div>
+              <div class="value">1,280</div>
+            </div>
+            <div class="stat">
+              <div class="label">Best</div>
+              <div class="value">4,096</div>
+            </div>
+            <div class="stat">
+              <div class="label">Next Queue</div>
+              <div class="queue">
+                <div class="mini a">2</div>
+                <div class="mini b">4</div>
+                <div class="mini c">8</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="action">
+          <div class="active-card">
+            <div class="label">Active Tile</div>
+            <div class="active-tile">4</div>
+          </div>
+          <div class="action-copy">
+            <div class="aim-title">Aiming</div>
+            <div class="aim-value">Column 4</div>
+            <div class="microcopy">Set up a vertical merge now. Your next queue can bridge into an 8-chain if you keep the center lane open.</div>
+            <div class="cta-row">
+              <div class="drop">DROP</div>
+              <div class="danger">Board pressure rising</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="board-shell">
+          <div class="board-top">
+            <div class="board-title">Arena Board</div>
+            <div class="combo">Chain x3 ready</div>
+          </div>
+          <div class="columns">
+            <div class="chip">1</div>
+            <div class="chip">2</div>
+            <div class="chip">3</div>
+            <div class="chip sel">4</div>
+            <div class="chip">5</div>
+            <div class="chip">6</div>
+          </div>
+          <div class="grid">
+            <div class="row">
+              <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell ghost"></div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <div class="row">
+              <div class="cell"></div><div class="cell"></div><div class="cell tile t2">2</div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <div class="row">
+              <div class="cell"></div><div class="cell tile t4">4</div><div class="cell tile t2">2</div><div class="cell tile t4">4</div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <div class="row">
+              <div class="cell"></div><div class="cell tile t8">8</div><div class="cell tile t4">4</div><div class="cell tile t4">4</div><div class="cell tile t2">2</div><div class="cell"></div>
+            </div>
+            <div class="row">
+              <div class="cell"></div><div class="cell tile t16">16</div><div class="cell tile t8">8</div><div class="cell tile t8">8</div><div class="cell tile t4">4</div><div class="cell"></div>
+            </div>
+            <div class="row">
+              <div class="cell tile t2">2</div><div class="cell tile t4">4</div><div class="cell tile t16">16</div><div class="cell tile t16">16</div><div class="cell tile t8">8</div><div class="cell tile t2">2</div>
+            </div>
+            <div class="row">
+              <div class="cell tile t2">2</div><div class="cell tile t8">8</div><div class="cell tile t16">16</div><div class="cell tile t8">8</div><div class="cell tile t4">4</div><div class="cell tile t2">2</div>
+            </div>
+            <div class="row">
+              <div class="cell tile t4">4</div><div class="cell tile t16">16</div><div class="cell tile t8">8</div><div class="cell tile t4">4</div><div class="cell tile t2">2</div><div class="cell tile t2">2</div>
+            </div>
+          </div>
+          <div class="footer">
+            <span>Tap to aim</span>
+            <span>Hold to fast drop</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="sheet">
+        <p class="sheet-title">How to Play</p>
+        <div class="sheet-grid">
+          <div class="sheet-card"><strong>Pick a lane</strong><span>Use outer lanes to store weak tiles while you stage your main combo.</span></div>
+          <div class="sheet-card"><strong>Chain merges</strong><span>Vertical matching stacks create the cleanest, most controllable chain reactions.</span></div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

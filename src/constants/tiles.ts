@@ -1,10 +1,10 @@
 export const tileColors = {
-  2: { background: "#eee4da", text: "#776e65" },
-  4: { background: "#ede0c8", text: "#776e65" },
-  8: { background: "#f2b179", text: "#f9f6f2" },
-  16: { background: "#f59563", text: "#f9f6f2" },
-  32: { background: "#f67c5f", text: "#f9f6f2" },
-  64: { background: "#f65e3b", text: "#f9f6f2" },
+  2: { background: "#ffd68f", text: "#2b1709" },
+  4: { background: "#ffb57f", text: "#fff6ed" },
+  8: { background: "#f0c96d", text: "#2c1808" },
+  16: { background: "#d8b18b", text: "#281d15" },
+  32: { background: "#e37f58", text: "#fff8f2" },
+  64: { background: "#c95835", text: "#fff8f2" },
 } as const;
 
 export function getTilePalette(value: number | null) {
@@ -13,7 +13,7 @@ export function getTilePalette(value: number | null) {
   }
 
   return tileColors[value as keyof typeof tileColors] ?? {
-    background: "#edcf72",
-    text: "#f9f6f2",
+    background: "#ffe0a6",
+    text: "#2d1708",
   };
 }

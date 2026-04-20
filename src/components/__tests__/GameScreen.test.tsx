@@ -12,9 +12,11 @@ describe("GameScreen", () => {
   it("renders score, best, and next queue labels", () => {
     render(<GameScreen />);
 
+    expect(screen.getByText("Precision Merge Arcade")).toBeTruthy();
     expect(screen.getByText("Score")).toBeTruthy();
     expect(screen.getByText("Best")).toBeTruthy();
     expect(screen.getAllByText("Next")).toHaveLength(2);
+    expect(screen.getByText("Board pressure rising")).toBeTruthy();
   });
 
   it("starts a run on mount", () => {

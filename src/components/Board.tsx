@@ -32,6 +32,12 @@ export function Board({
 
   return (
     <View style={styles.wrapper}>
+      <View style={styles.boardTop}>
+        <Text style={styles.boardTitle}>Arena Board</Text>
+        <View style={styles.comboBadge}>
+          <Text style={styles.comboText}>Chain x3 ready</Text>
+        </View>
+      </View>
       <View style={styles.columnLabels}>
         {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
           <Pressable
@@ -78,11 +84,7 @@ export function Board({
                   onLongPress={() => onCommitColumn(columnIndex)}
                   style={[
                     styles.cell,
-                    palette
-                      ? {
-                          backgroundColor: palette.background,
-                        }
-                      : styles.emptyCell,
+                    palette ? { backgroundColor: palette.background } : styles.emptyCell,
                     showGhost ? styles.ghostCell : null,
                   ]}
                 >
@@ -100,7 +102,10 @@ export function Board({
           </View>
         ))}
       </View>
-      <Text style={styles.hint}>Tap a column to aim. Long press a column to drop.</Text>
+      <View style={styles.footerHints}>
+        <Text style={styles.hint}>Tap to aim</Text>
+        <Text style={styles.hint}>Hold to fast drop</Text>
+      </View>
     </View>
   );
 }
@@ -108,49 +113,82 @@ export function Board({
 const styles = StyleSheet.create({
   wrapper: {
     gap: theme.spacing.sm,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 153, 0.14)",
+    backgroundColor: "rgba(61, 44, 35, 0.92)",
+    padding: theme.spacing.lg,
+    shadowColor: theme.colors.shadow,
+    shadowOpacity: 0.32,
+    shadowOffset: { width: 0, height: 18 },
+    shadowRadius: 30,
+    elevation: 12,
+  },
+  boardTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: theme.spacing.xs,
+  },
+  boardTitle: {
+    color: theme.colors.accentSoft,
+    fontSize: 15,
+    fontWeight: "900",
+  },
+  comboBadge: {
+    borderRadius: theme.radius.pill,
+    backgroundColor: "rgba(255, 188, 99, 0.14)",
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+  },
+  comboText: {
+    color: theme.colors.accentSoft,
+    fontSize: 12,
+    fontWeight: "800",
   },
   columnLabels: {
     flexDirection: "row",
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
   },
   columnLabelButton: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.panelMuted,
+    backgroundColor: "rgba(255,255,255,0.08)",
     paddingVertical: theme.spacing.xs,
   },
   columnLabelText: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.accentSoft,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   board: {
-    backgroundColor: theme.colors.panel,
-    borderRadius: theme.radius.lg,
+    backgroundColor: "rgba(17, 15, 16, 0.8)",
+    borderRadius: theme.radius.xl,
     padding: theme.spacing.sm,
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
   },
   row: {
     flexDirection: "row",
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
   },
   columnHitAreas: {
     flexDirection: "row",
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
   },
   columnHitArea: {
     flex: 1,
     alignItems: "center",
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.pill,
     borderWidth: 1,
-    borderColor: theme.colors.panelMuted,
+    borderColor: "rgba(255,255,255,0.05)",
+    backgroundColor: "rgba(255,255,255,0.06)",
     paddingVertical: theme.spacing.sm,
   },
   selectedColumnHitArea: {
     borderColor: theme.colors.ghost,
-    backgroundColor: theme.colors.panelMuted,
+    backgroundColor: "rgba(255, 188, 99, 0.15)",
   },
   columnHitAreaText: {
     color: theme.colors.textSecondary,
@@ -163,7 +201,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: theme.radius.sm,
+    borderRadius: theme.radius.lg,
     minHeight: 44,
   },
   emptyCell: {
@@ -174,15 +212,21 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   cellText: {
-    fontSize: 18,
-    fontWeight: "800",
+    fontSize: 20,
+    fontWeight: "900",
   },
   emptyCellText: {
     color: "transparent",
+  },
+  footerHints: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: theme.spacing.xs,
   },
   hint: {
     color: theme.colors.textSecondary,
     fontSize: 12,
     textAlign: "center",
+    fontWeight: "700",
   },
 });

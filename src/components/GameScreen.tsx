@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Board } from "@/components/Board";
 import { ActiveBlock } from "@/components/ActiveBlock";
+import { Board } from "@/components/Board";
 import { FXLayer } from "@/components/FXLayer";
-import { HUD } from "@/components/HUD";
 import { HowToPlaySheet } from "@/components/HowToPlaySheet";
+import { HUD } from "@/components/HUD";
 import { ResultModal } from "@/components/ResultModal";
 import { theme } from "@/constants/theme";
 import { useGameActions } from "@/features/game/useGameActions";
@@ -39,6 +39,8 @@ export function GameScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        <View pointerEvents="none" style={styles.backgroundGlowTop} />
+        <View pointerEvents="none" style={styles.backgroundGlowBottom} />
         <HUD score={score} bestScore={bestScore} nextQueue={nextQueue} onOpenHelp={() => setHelpVisible(true)} />
         <ActiveBlock
           currentBlock={currentBlock}
@@ -77,5 +79,24 @@ const styles = StyleSheet.create({
     gap: theme.spacing.lg,
     padding: theme.spacing.lg,
     position: "relative",
+    backgroundColor: theme.colors.background,
+  },
+  backgroundGlowTop: {
+    position: "absolute",
+    top: -120,
+    left: -60,
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: "rgba(255, 151, 72, 0.12)",
+  },
+  backgroundGlowBottom: {
+    position: "absolute",
+    right: -80,
+    top: 80,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: "rgba(255, 188, 99, 0.08)",
   },
 });
