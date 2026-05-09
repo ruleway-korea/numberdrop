@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { VaultButton } from "@/components/ui/VaultButton";
 import { theme } from "@/constants/theme";
 
 type HelpSection = {
@@ -50,9 +51,7 @@ export function HowToPlaySheet({ visible, onClose }: HowToPlaySheetProps) {
             <Text style={styles.title}>How to Play</Text>
             <Text style={styles.subtitle}>Aim, drop, and watch the landing cell. The board teaches the move.</Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close help" onPress={onClose} style={styles.closeButton}>
-            <Text style={styles.closeButtonText}>Close</Text>
-          </Pressable>
+          <VaultButton accessibilityLabel="Close help" label="Close" onPress={onClose} compact style={styles.closeButton} />
         </View>
         <ScrollView contentContainerStyle={styles.content}>
           {sections.map((section) => (
@@ -81,23 +80,23 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(10, 8, 9, 0.58)",
+    backgroundColor: "rgba(5, 4, 4, 0.66)",
   },
   sheet: {
     maxHeight: "78%",
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     borderWidth: 1,
-    borderColor: "rgba(255, 220, 172, 0.14)",
-    backgroundColor: "rgba(13, 12, 13, 0.98)",
+    borderColor: "rgba(255, 214, 129, 0.26)",
+    backgroundColor: "rgba(11, 9, 8, 0.98)",
     paddingTop: theme.spacing.lg,
     paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
     gap: theme.spacing.md,
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: -6 },
+    shadowColor: theme.colors.shadow,
+    shadowOpacity: 0.42,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: -10 },
     elevation: 18,
   },
   header: {
@@ -127,15 +126,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   closeButton: {
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accent,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-  },
-  closeButtonText: {
-    color: theme.colors.textOnAccent,
-    fontSize: 13,
-    fontWeight: "800",
+    minWidth: 96,
   },
   content: {
     gap: theme.spacing.md,
@@ -143,7 +134,9 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     borderRadius: theme.radius.lg,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 214, 129, 0.24)",
+    backgroundColor: "rgba(42, 27, 18, 0.86)",
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
@@ -158,13 +151,15 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   sectionTip: {
-    color: theme.colors.textSecondary,
+    color: theme.colors.textMuted,
     fontSize: 13,
     lineHeight: 19,
     fontWeight: "700",
   },
   proTipCard: {
     borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: "rgba(255, 214, 129, 0.28)",
     backgroundColor: theme.colors.panelStrong,
     padding: theme.spacing.md,
     gap: theme.spacing.xs,

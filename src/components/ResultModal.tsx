@@ -1,4 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { VaultButton } from "@/components/ui/VaultButton";
+import { VaultPanel } from "@/components/ui/VaultPanel";
+import { VaultStat } from "@/components/ui/VaultStat";
 import { theme } from "@/constants/theme";
 
 type ResultModalProps = {
@@ -15,23 +18,17 @@ export function ResultModal({ visible, score, bestScore, onRestart }: ResultModa
 
   return (
     <View style={styles.backdrop}>
-      <View accessibilityRole="alert" style={styles.card}>
-        <Text style={styles.eyebrow}>Reactor Offline</Text>
-        <Text style={styles.title}>Final Score</Text>
-        <Text style={styles.subtitle}>Build wider chains, charge power tiles, and push the grid toward 4096.</Text>
-        <View style={styles.statRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Score</Text>
-            <Text style={styles.statValue}>{score}</Text>
+      <View accessibilityRole="alert" style={styles.cardFrame}>
+        <VaultPanel style={styles.card}>
+          <Text style={styles.eyebrow}>Reactor Offline</Text>
+          <Text style={styles.title}>Final Score</Text>
+          <Text style={styles.subtitle}>Build wider chains, charge power tiles, and push the grid toward 4096.</Text>
+          <View style={styles.statRow}>
+            <VaultStat label="Score" value={score} tone="hot" style={styles.statCard} />
+            <VaultStat label="Best" value={bestScore} style={styles.statCard} />
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Best</Text>
-            <Text style={styles.statValue}>{bestScore}</Text>
-          </View>
-        </View>
-        <Pressable accessibilityRole="button" onPress={onRestart} style={styles.button}>
-          <Text style={styles.buttonText}>Try Again</Text>
-        </Pressable>
+          <VaultButton label="Try Again" onPress={onRestart} style={styles.button} textStyle={styles.buttonText} />
+        </VaultPanel>
       </View>
     </View>
   );
@@ -42,22 +39,25 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(1, 7, 12, 0.76)",
+    backgroundColor: "rgba(5, 4, 4, 0.78)",
     padding: theme.spacing.lg,
+  },
+  cardFrame: {
+    width: "100%",
+    maxWidth: 360,
   },
   card: {
     width: "100%",
-    maxWidth: 360,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.34)",
-    backgroundColor: "rgba(2, 17, 25, 0.98)",
+    borderColor: "rgba(255, 214, 129, 0.32)",
+    backgroundColor: "rgba(42, 27, 18, 0.96)",
     padding: theme.spacing.xl,
     gap: theme.spacing.lg,
     alignItems: "center",
+    shadowColor: theme.colors.accentStrong,
+    shadowOpacity: 0.18,
   },
   eyebrow: {
-    color: theme.colors.accentStrong,
+    color: theme.colors.accentSoft,
     fontSize: 11,
     fontWeight: "900",
     textTransform: "uppercase",
@@ -81,36 +81,13 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.18)",
-    backgroundColor: "rgba(255,255,255,0.055)",
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
     alignItems: "center",
-  },
-  statLabel: {
-    color: theme.colors.accentSoft,
-    fontSize: 12,
-    fontWeight: "700",
-    textTransform: "uppercase",
-  },
-  statValue: {
-    color: theme.colors.textPrimary,
-    fontSize: 24,
-    fontWeight: "800",
   },
   button: {
-    minWidth: 160,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accentStrong,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
-    alignItems: "center",
+    minWidth: 172,
   },
   buttonText: {
-    color: theme.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: "900",
+    textTransform: "none",
+    letterSpacing: 0,
   },
 });
