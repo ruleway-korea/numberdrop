@@ -59,7 +59,14 @@ function MiniTile({
   return (
     <View style={[styles.tileWrap, compact ? styles.tileWrapCompact : null]}>
       <Text style={styles.statLabel}>{label}</Text>
-      <View style={[styles.miniTile, compact ? styles.miniTileCompact : null, palette ? { backgroundColor: palette.background } : null, powerLabel ? styles.powerMiniTile : null]}>
+      <View
+        style={[
+          styles.miniTile,
+          compact ? styles.miniTileCompact : null,
+          palette ? { backgroundColor: palette.background } : null,
+          powerLabel ? styles.powerMiniTile : null,
+        ]}
+      >
         <Text style={[styles.miniTileText, compact ? styles.miniTileTextCompact : null, palette ? { color: palette.text } : null]}>{value ?? "-"}</Text>
       </View>
       {powerLabel ? <Text style={styles.powerLabel}>{powerLabel}</Text> : null}
@@ -85,19 +92,37 @@ export function HUD({
     <View style={[styles.container, compact ? styles.containerCompact : null]}>
       <View style={styles.headerRow}>
         <View style={styles.brandWrap}>
-          <Image source={require("../../assets/images/numberdrop-logo.png")} style={[styles.logo, compact ? styles.logoCompact : null]} resizeMode="contain" />
+          <Image
+            source={require("../../assets/images/numberdrop-logo.png")}
+            style={[styles.logo, compact ? styles.logoCompact : null]}
+            resizeMode="contain"
+          />
           <View style={styles.titleWrap}>
             <Text style={[styles.title, compact ? styles.titleCompact : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
               Digitfall 4096
             </Text>
-            {compact ? null : <Text style={styles.subtitle} numberOfLines={1}>Arcade Reactor</Text>}
+            {compact ? null : (
+              <Text style={styles.subtitle} numberOfLines={1}>
+                Arcade Reactor
+              </Text>
+            )}
           </View>
         </View>
         <View style={styles.actionRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Restart" onPress={onRestart} style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Restart"
+            onPress={onRestart}
+            style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}
+          >
             <Text style={[styles.iconButtonText, compact ? styles.iconButtonTextCompact : null]}>R</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={onOpenHelp} style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Help"
+            onPress={onOpenHelp}
+            style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}
+          >
             <Text style={[styles.iconButtonText, compact ? styles.iconButtonTextCompact : null]}>?</Text>
           </Pressable>
         </View>
@@ -105,10 +130,12 @@ export function HUD({
       <View style={styles.dashboardRow}>
         <View style={[styles.scorePlate, compact ? styles.scorePlateCompact : null]}>
           <Text style={styles.scoreLabel}>Score</Text>
-          <Text style={styles.scoreValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{score}</Text>
+          <Text style={styles.scoreValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {score}
+          </Text>
         </View>
         <View style={styles.sideStats}>
-        <StatCard label="Best" value={bestScore} />
+          <StatCard label="Best" value={bestScore} />
           <StatCard label="Tile" value={bestTile} tone={bestTile >= 2048 ? "hot" : "neutral"} />
         </View>
         <MiniTile label="Active" value={currentBlock} powerTile={currentPowerTile} compact={compact} />
@@ -126,14 +153,14 @@ export function HUD({
         </View>
       </View>
       <View style={[styles.queuePanel, compact ? styles.queuePanelCompact : null]}>
-          <Text style={styles.statLabel}>Next</Text>
-          <View style={styles.queueChips}>
-            {nextQueue.map((value, index) => (
-              <View key={`${value}-${index}`} style={styles.queueChip}>
-                <Text style={styles.queueValue}>{value}</Text>
-              </View>
-            ))}
-          </View>
+        <Text style={styles.statLabel}>Next</Text>
+        <View style={styles.queueChips}>
+          {nextQueue.map((value, index) => (
+            <View key={`${value}-${index}`} style={styles.queueChip}>
+              <Text style={styles.queueValue}>{value}</Text>
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -144,15 +171,15 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(145, 239, 255, 0.24)",
-    backgroundColor: "rgba(3, 13, 20, 0.78)",
+    borderColor: "rgba(255, 214, 129, 0.32)",
+    backgroundColor: "rgba(42, 27, 18, 0.88)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.sm,
     shadowColor: theme.colors.shadow,
-    shadowOpacity: 0.38,
-    shadowOffset: { width: 0, height: 12 },
-    shadowRadius: 24,
-    elevation: 14,
+    shadowOpacity: 0.58,
+    shadowOffset: { width: 0, height: 16 },
+    shadowRadius: 30,
+    elevation: 18,
   },
   containerCompact: {
     borderRadius: 16,
@@ -200,7 +227,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   subtitle: {
-    color: theme.colors.accentCool,
+    color: theme.colors.textMuted,
     fontSize: 9,
     lineHeight: 11,
     fontWeight: "900",
@@ -214,8 +241,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.26)",
-    backgroundColor: "rgba(127, 231, 255, 0.09)",
+    borderColor: "rgba(255, 214, 129, 0.42)",
+    backgroundColor: "rgba(9, 7, 6, 0.84)",
+    shadowColor: theme.colors.accentCool,
+    shadowOpacity: 0.16,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 8,
+    elevation: 5,
   },
   iconButtonCompact: {
     width: 30,
@@ -223,7 +255,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   iconButtonText: {
-    color: theme.colors.textPrimary,
+    color: theme.colors.accentCool,
     fontSize: 17,
     lineHeight: 18,
     fontWeight: "900",
@@ -243,10 +275,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "rgba(114, 255, 205, 0.2)",
-    backgroundColor: "rgba(2, 31, 37, 0.72)",
+    borderColor: "rgba(255, 214, 129, 0.44)",
+    backgroundColor: "rgba(67, 38, 19, 0.82)",
     paddingHorizontal: theme.spacing.md,
     minHeight: 60,
+    shadowColor: theme.colors.accentStrong,
+    shadowOpacity: 0.18,
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 14,
+    elevation: 8,
   },
   scorePlateCompact: {
     minHeight: 48,
@@ -254,7 +291,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   scoreLabel: {
-    color: theme.colors.accentCool,
+    color: theme.colors.accent,
     fontSize: 10,
     fontWeight: "900",
     textTransform: "uppercase",
@@ -280,8 +317,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.18)",
-    backgroundColor: "rgba(2, 22, 30, 0.52)",
+    borderColor: "rgba(255, 214, 129, 0.18)",
+    backgroundColor: "rgba(18, 12, 9, 0.72)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
   },
@@ -293,7 +330,7 @@ const styles = StyleSheet.create({
     width: 66,
   },
   reactorValue: {
-    color: theme.colors.accentCool,
+    color: theme.colors.textPrimary,
     fontSize: 14,
     fontWeight: "900",
   },
@@ -302,12 +339,18 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     overflow: "hidden",
-    backgroundColor: "rgba(127, 231, 255, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 214, 129, 0.16)",
+    backgroundColor: "rgba(8, 7, 6, 0.82)",
   },
   reactorFill: {
     height: "100%",
     borderRadius: 5,
     backgroundColor: theme.colors.accentCool,
+    shadowColor: theme.colors.accentCool,
+    shadowOpacity: 0.58,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 8,
   },
   targetBadge: {
     minWidth: 52,
@@ -315,9 +358,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
-    backgroundColor: "rgba(255, 122, 47, 0.16)",
+    backgroundColor: "rgba(67, 38, 19, 0.72)",
     borderWidth: 1,
-    borderColor: "rgba(255, 122, 47, 0.42)",
+    borderColor: "rgba(255, 159, 46, 0.48)",
   },
   targetLabel: {
     color: theme.colors.accentStrong,
@@ -328,8 +371,8 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.14)",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    borderColor: "rgba(255, 214, 129, 0.18)",
+    backgroundColor: "rgba(31, 21, 16, 0.74)",
     borderRadius: 12,
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 3,
@@ -337,18 +380,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statCardHot: {
-    borderColor: "rgba(255, 122, 47, 0.38)",
-    backgroundColor: "rgba(255, 122, 47, 0.12)",
+    borderColor: "rgba(255, 159, 46, 0.48)",
+    backgroundColor: "rgba(255, 159, 46, 0.14)",
   },
   statLabel: {
-    color: theme.colors.accentSoft,
+    color: theme.colors.textMuted,
     fontSize: 8,
     fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 1,
   },
   statValue: {
-    color: theme.colors.textPrimary,
+    color: theme.colors.accentSoft,
     fontSize: 13,
     fontWeight: "900",
     fontVariant: ["tabular-nums"],
@@ -357,8 +400,8 @@ const styles = StyleSheet.create({
     minHeight: 30,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.13)",
-    backgroundColor: "rgba(255,255,255,0.045)",
+    borderColor: "rgba(255, 214, 129, 0.16)",
+    backgroundColor: "rgba(18, 12, 9, 0.7)",
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 3,
     flexDirection: "row",
@@ -380,7 +423,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
-    backgroundColor: theme.colors.accent,
+    borderWidth: 1,
+    borderColor: "rgba(255, 214, 129, 0.58)",
+    backgroundColor: "rgba(242, 184, 75, 0.9)",
+    shadowColor: theme.colors.accentStrong,
+    shadowOpacity: 0.22,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 6,
+    elevation: 4,
   },
   queueValue: {
     color: theme.colors.textOnAccent,
@@ -395,8 +445,8 @@ const styles = StyleSheet.create({
   },
   tileWrap: {
     borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.14)",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    borderColor: "rgba(255, 214, 129, 0.18)",
+    backgroundColor: "rgba(31, 21, 16, 0.74)",
     borderRadius: 18,
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
@@ -418,6 +468,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: theme.spacing.xs,
     backgroundColor: theme.colors.emptyTile,
+    borderWidth: 1,
+    borderColor: "rgba(255, 214, 129, 0.18)",
   },
   miniTileCompact: {
     minWidth: 28,
