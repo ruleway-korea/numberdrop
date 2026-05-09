@@ -49,6 +49,45 @@ describe("merge resolution", () => {
     expect(result.comboLevel).toBe(1);
   });
 
+  it("merges horizontally adjacent equal tiles into the lower center cell and compresses columns", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 1, 8);
+    setTileAt(board, 7, 2, 8);
+
+    const result = resolveMerges(board);
+
+    expect(result.board[7][1]).toBeNull();
+    expect(result.board[7][2]).toBe(16);
+    expect(result.mergedValues).toEqual([16]);
+    expect(result.comboLevel).toBe(1);
+  });
+
+  it("uses the preferred target when that cell is part of a horizontal merge", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 0, 8);
+    setTileAt(board, 7, 1, 8);
+
+    const result = resolveMerges(board, { row: 7, column: 0 });
+
+    expect(result.board[7][0]).toBe(16);
+    expect(result.board[7][1]).toBeNull();
+    expect(result.effects[0]).toMatchObject({ row: 7, column: 0, value: 16 });
+  });
+
+  it("merges connected groups larger than two into one doubled value", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 1, 4);
+    setTileAt(board, 7, 2, 4);
+    setTileAt(board, 6, 2, 4);
+
+    const result = resolveMerges(board);
+
+    expect(result.board[7][2]).toBe(8);
+    expect(result.board[7][1]).toBeNull();
+    expect(result.board[6][2]).toBeNull();
+    expect(result.mergedValues).toEqual([8]);
+  });
+
   it("scores a combo merge using the combo multiplier", () => {
     expect(getScoreForMerge(8, 2)).toBe(12);
     expect(getScoreForMerge(16, 3)).toBe(32);

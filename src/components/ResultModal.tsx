@@ -16,7 +16,9 @@ export function ResultModal({ visible, score, bestScore, onRestart }: ResultModa
   return (
     <View style={styles.backdrop}>
       <View accessibilityRole="alert" style={styles.card}>
+        <Text style={styles.eyebrow}>Reactor Offline</Text>
         <Text style={styles.title}>Final Score</Text>
+        <Text style={styles.subtitle}>Build wider chains, charge power tiles, and push the grid toward 4096.</Text>
         <View style={styles.statRow}>
           <View style={styles.statCard}>
             <Text style={styles.statLabel}>Score</Text>
@@ -40,24 +42,37 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(8, 8, 10, 0.68)",
+    backgroundColor: "rgba(1, 7, 12, 0.76)",
     padding: theme.spacing.lg,
   },
   card: {
     width: "100%",
     maxWidth: 360,
-    borderRadius: theme.radius.xl,
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: "rgba(255, 220, 172, 0.14)",
-    backgroundColor: "rgba(37, 31, 31, 0.98)",
+    borderColor: "rgba(127, 231, 255, 0.34)",
+    backgroundColor: "rgba(2, 17, 25, 0.98)",
     padding: theme.spacing.xl,
     gap: theme.spacing.lg,
     alignItems: "center",
+  },
+  eyebrow: {
+    color: theme.colors.accentStrong,
+    fontSize: 11,
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 1.4,
   },
   title: {
     color: theme.colors.textPrimary,
     fontSize: 28,
     fontWeight: "900",
+  },
+  subtitle: {
+    color: theme.colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
   },
   statRow: {
     width: "100%",
@@ -66,8 +81,10 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    borderRadius: theme.radius.lg,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "rgba(127, 231, 255, 0.18)",
+    backgroundColor: "rgba(255,255,255,0.055)",
     padding: theme.spacing.md,
     gap: theme.spacing.xs,
     alignItems: "center",
@@ -86,13 +103,13 @@ const styles = StyleSheet.create({
   button: {
     minWidth: 160,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: theme.colors.accentStrong,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm,
     alignItems: "center",
   },
   buttonText: {
-    color: theme.colors.textOnAccent,
+    color: theme.colors.textPrimary,
     fontSize: 16,
     fontWeight: "900",
   },

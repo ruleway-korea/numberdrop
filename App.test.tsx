@@ -4,10 +4,10 @@ import { render, screen } from '@testing-library/react-native';
 import App from './App';
 
 describe('App', () => {
-  it('renders the Number Drop title', () => {
+  it('renders the Digitfall 4096 title', () => {
     render(<App />);
 
-    expect(screen.getByText('Number Drop')).toBeOnTheScreen();
+    expect(screen.getAllByText('Digitfall 4096').length).toBeGreaterThan(0);
     expect(screen.queryByText('Not on screen')).toBeNull();
   });
 });

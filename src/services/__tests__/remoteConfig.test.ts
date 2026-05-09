@@ -49,13 +49,25 @@ describe("remote balance config", () => {
     config.spawnWeights[2] = 0;
 
     expect(defaultBalanceConfig.allowContinue).toBe(true);
-    expect(defaultBalanceConfig.spawnWeights[2]).toBe(0.55);
+    expect(defaultBalanceConfig.spawnWeights[2]).toBe(0.3);
 
     const nextConfig = await getRemoteBalanceConfig(async () => {
       throw new Error("offline");
     });
 
     expect(nextConfig).toEqual(defaultBalanceConfig);
+  });
+
+  it("accepts expanded spawn tables when the total weight is valid", async () => {
+    const config = await getRemoteBalanceConfig(async () => ({
+      allowContinue: false,
+      spawnWeights: { 2: 0.2, 4: 0.25, 8: 0.25, 16: 0.2, 32: 0.1 },
+    }));
+
+    expect(config).toEqual({
+      allowContinue: false,
+      spawnWeights: { 2: 0.2, 4: 0.25, 8: 0.25, 16: 0.2, 32: 0.1 },
+    });
   });
 
   it("uses provided spawn weights when choosing a spawn value", () => {

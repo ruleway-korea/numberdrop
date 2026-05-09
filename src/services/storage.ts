@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const BEST_SCORE_STORAGE_KEY = "numberdrop.best-score";
+export const BEST_SCORE_STORAGE_KEY = "digitfall4096.best-score";
 
 export async function loadBestScore(): Promise<number | null> {
   try {

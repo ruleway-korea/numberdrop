@@ -3,7 +3,10 @@ node_modules/
 android/
 ios/
 dist/
+dist-web-layout-check/
 coverage/
 .superpowers/
 .playwright-mcp/
+sound/
+hud-overflow-*.png
 *.log

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createEmptyBoard, setTileAt } from "@/engine/board";
 import { BOARD_COLUMNS } from "@/engine/constants";
 import { showRewardedContinue } from "@/services/ads";
@@ -44,6 +44,10 @@ describe("gameStore", () => {
     mockedShowRewardedContinue.mockResolvedValue(false);
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("starts a run with current block, queue, and aiming phase", () => {
     useGameStore.getState().startRun();
 
@@ -55,6 +59,30 @@ describe("gameStore", () => {
     expect(state.score).toBe(0);
   });
 
+  it("starts a 90 second timed run and applies late time bonus thresholds", () => {
+    jest.spyOn(Date, "now").mockReturnValue(1_000);
+
+    useGameStore.getState().startRun();
+
+    expect(useGameStore.getState().remainingMs).toBe(90_000);
+    expect(useGameStore.getState().timeBonusMultiplier).toBe(1);
+
+    useGameStore.getState().tickClock(71_000);
+
+    expect(useGameStore.getState().remainingMs).toBe(20_000);
+    expect(useGameStore.getState().timeBonusMultiplier).toBe(2);
+
+    useGameStore.getState().tickClock(81_000);
+
+    expect(useGameStore.getState().remainingMs).toBe(10_000);
+    expect(useGameStore.getState().timeBonusMultiplier).toBe(3);
+
+    useGameStore.getState().tickClock(91_000);
+
+    expect(useGameStore.getState().remainingMs).toBe(0);
+    expect(useGameStore.getState().phase).toBe("gameOver");
+  });
+
   it("commits a drop and adds score from the engine", () => {
     useGameStore.getState().startRun();
     useGameStore.getState().commitDrop(0);
@@ -63,6 +91,227 @@ describe("gameStore", () => {
 
     expect(["aiming", "gameOver"]).toContain(state.phase);
     expect(state.score).toBeGreaterThanOrEqual(0);
+  });
+
+  it("tracks actual earned score by committed column", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 2, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 0,
+      bestScore: 0,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 2,
+      columnScores: Array.from({ length: BOARD_COLUMNS }, () => 0),
+    }));
+
+    useGameStore.getState().commitDrop(2);
+    expect(useGameStore.getState().phase).toBe("resolving");
+    useGameStore.getState().playNextMergeRound();
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("aiming");
+    expect(state.score).toBe(4);
+    expect(state.columnScores).toEqual([0, 0, 4, 0, 0, 0]);
+    expect(state.lastScoreEvent).toMatchObject({
+      comboLevel: 1,
+      comboMultiplier: 1,
+      timeMultiplier: 1,
+      totalMultiplier: 1,
+      scoreDelta: 4,
+    });
+  });
+
+  it("plays chained merge rounds one board and score step at a time", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 1, 4);
+    setTileAt(board, 6, 1, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 0,
+      bestScore: 0,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 1,
+      columnScores: Array.from({ length: BOARD_COLUMNS }, () => 0),
+      lastCombo: null,
+      lastScoreEvent: null,
+    }));
+
+    useGameStore.getState().commitDrop(1);
+
+    let state = useGameStore.getState();
+
+    expect(state.phase).toBe("resolving");
+    expect(state.score).toBe(0);
+    expect(state.board[5][1]).toBe(2);
+    expect(state.board[6][1]).toBe(2);
+    expect(state.board[7][1]).toBe(4);
+
+    useGameStore.getState().playNextMergeRound();
+    state = useGameStore.getState();
+
+    expect(state.phase).toBe("resolving");
+    expect(state.score).toBe(4);
+    expect(state.columnScores).toEqual([0, 4, 0, 0, 0, 0]);
+    expect(state.board[5][1]).toBeNull();
+    expect(state.board[6][1]).toBe(4);
+    expect(state.board[7][1]).toBe(4);
+    expect(state.lastScoreEvent).toMatchObject({
+      roundIndex: 1,
+      comboLevel: 1,
+      comboMultiplier: 1,
+      timeMultiplier: 1,
+      totalMultiplier: 1,
+      scoreDelta: 4,
+    });
+
+    useGameStore.getState().playNextMergeRound();
+    state = useGameStore.getState();
+
+    expect(state.phase).toBe("aiming");
+    expect(state.score).toBe(16);
+    expect(state.columnScores).toEqual([0, 16, 0, 0, 0, 0]);
+    expect(state.board[6][1]).toBeNull();
+    expect(state.board[7][1]).toBe(8);
+    expect(state.lastCombo).toMatchObject({
+      comboLevel: 2,
+      multiplier: 1.5,
+      scoreDelta: 12,
+    });
+    expect(state.lastScoreEvent).toMatchObject({
+      roundIndex: 2,
+      comboLevel: 2,
+      comboMultiplier: 1.5,
+      timeMultiplier: 1,
+      totalMultiplier: 1.5,
+      scoreDelta: 12,
+    });
+    expect(state.currentBlock).toBe(4);
+    expect(state.nextQueue[0]).toBe(8);
+    expect(state.nextQueue).toHaveLength(2);
+  });
+
+  it("multiplies earned score by the active time bonus", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 3, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 0,
+      bestScore: 0,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 3,
+      columnScores: Array.from({ length: BOARD_COLUMNS }, () => 0),
+      remainingMs: 20_000,
+      timeBonusMultiplier: 2,
+      lastScoreEvent: null,
+    }));
+
+    useGameStore.getState().commitDrop(3);
+    expect(useGameStore.getState().phase).toBe("resolving");
+    useGameStore.getState().playNextMergeRound();
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("aiming");
+    expect(state.score).toBe(8);
+    expect(state.columnScores).toEqual([0, 0, 0, 8, 0, 0]);
+    expect(state.lastScoreEvent).toMatchObject({
+      roundIndex: 1,
+      comboLevel: 1,
+      comboMultiplier: 1,
+      timeMultiplier: 2,
+      totalMultiplier: 2,
+      scoreDelta: 8,
+    });
+  });
+
+  it("charges reactor energy from merges and prepares a power tile when full", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 0, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      reactorEnergy: 2,
+      currentBlock: 2,
+      currentPowerTile: null,
+      nextQueue: [4, 8],
+    }));
+
+    useGameStore.getState().commitDrop(0);
+    useGameStore.getState().playNextMergeRound();
+
+    const state = useGameStore.getState();
+
+    expect(state.reactorEnergy).toBe(0);
+    expect(["pulse", "blast", "time"]).toContain(state.currentPowerTile);
+  });
+
+  it("adds time when a time power tile creates a merge", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 0, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      deadlineAt: 10_000,
+      remainingMs: 10_000,
+      currentBlock: 2,
+      currentPowerTile: "time",
+      nextQueue: [4, 8],
+    }));
+
+    useGameStore.getState().commitDrop(0);
+    useGameStore.getState().playNextMergeRound();
+
+    expect(useGameStore.getState().remainingMs).toBe(15_000);
+    expect(useGameStore.getState().currentPowerTile).toBeNull();
+  });
+
+  it("locks aim and drop input while merge rounds are resolving", () => {
+    const board = createEmptyBoard();
+    setTileAt(board, 7, 1, 4);
+    setTileAt(board, 6, 1, 2);
+
+    useGameStore.setState((state) => ({
+      ...state,
+      board,
+      phase: "aiming",
+      score: 0,
+      bestScore: 0,
+      currentBlock: 2,
+      nextQueue: [4, 8],
+      selectedColumn: 1,
+      columnScores: Array.from({ length: BOARD_COLUMNS }, () => 0),
+    }));
+
+    useGameStore.getState().commitDrop(1);
+    const resolvingBoard = useGameStore.getState().board;
+
+    useGameStore.getState().setSelectedColumn(4);
+    useGameStore.getState().commitDrop(4);
+
+    const state = useGameStore.getState();
+
+    expect(state.phase).toBe("resolving");
+    expect(state.selectedColumn).toBe(1);
+    expect(state.board).toBe(resolvingBoard);
+    expect(state.score).toBe(0);
   });
 
   it("stays in aiming when a full column rejects the turn and other columns are open", () => {
@@ -198,8 +447,9 @@ describe("gameStore", () => {
 
     const state = useGameStore.getState();
 
-    expect(state.phase).toBe("aiming");
+    expect(state.phase).toBe("ready");
     expect(state.score).toBe(0);
+    expect(state.currentBlock).toBeNull();
     expect(mockedTrackEvent).not.toHaveBeenCalled();
   });
 

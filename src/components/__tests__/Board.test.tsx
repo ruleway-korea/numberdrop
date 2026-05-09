@@ -25,7 +25,7 @@ describe("Board", () => {
     );
 
     expect(screen.getByText("64")).toBeTruthy();
-    expect(screen.getByText("Arena Board")).toBeTruthy();
-    expect(screen.getByText("Hold to fast drop")).toBeTruthy();
+    expect(screen.getByText("Reactor Grid")).toBeTruthy();
+    expect(screen.queryByText(/predicted score/i)).toBeNull();
   });
 });

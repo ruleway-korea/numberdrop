@@ -1,42 +1,139 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { REACTOR_ENERGY_MAX } from "@/engine/constants";
+import type { PowerTileKind } from "@/engine/types";
 import { theme } from "@/constants/theme";
+import { getTilePalette } from "@/constants/tiles";
 
 type HUDProps = {
   score: number;
   bestScore: number;
+  currentBlock: number | null;
+  currentPowerTile: PowerTileKind | null;
   nextQueue: number[];
+  reactorEnergy: number;
+  bestTile: number;
+  compact?: boolean;
   onOpenHelp: () => void;
+  onRestart: () => void;
 };
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({ label, value, tone = "neutral" }: { label: string; value: number; tone?: "neutral" | "hot" }) {
   return (
-    <View style={styles.statCard}>
+    <View style={[styles.statCard, tone === "hot" ? styles.statCardHot : null]}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
     </View>
   );
 }
 
-export function HUD({ score, bestScore, nextQueue, onOpenHelp }: HUDProps) {
+function getPowerLabel(powerTile: PowerTileKind | null) {
+  if (powerTile === "pulse") {
+    return "Pulse";
+  }
+
+  if (powerTile === "blast") {
+    return "Blast";
+  }
+
+  if (powerTile === "time") {
+    return "+2 Sec";
+  }
+
+  return null;
+}
+
+function MiniTile({
+  value,
+  label,
+  powerTile,
+  compact = false,
+}: {
+  value: number | null;
+  label: string;
+  powerTile?: PowerTileKind | null;
+  compact?: boolean;
+}) {
+  const palette = getTilePalette(value);
+  const powerLabel = getPowerLabel(powerTile ?? null);
+
   return (
-    <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <View style={styles.titleWrap}>
-          <Text style={styles.eyebrow}>Precision Merge Arcade</Text>
-          <Text style={styles.title}>Number Drop</Text>
-          <Text style={styles.subtitle}>Build controlled chains, protect your lanes, and cash in huge combo turns.</Text>
-        </View>
-        <Pressable accessibilityRole="button" onPress={onOpenHelp} style={styles.helpButton}>
-          <Text style={styles.helpButtonText}>Help</Text>
-        </Pressable>
+    <View style={[styles.tileWrap, compact ? styles.tileWrapCompact : null]}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <View style={[styles.miniTile, compact ? styles.miniTileCompact : null, palette ? { backgroundColor: palette.background } : null, powerLabel ? styles.powerMiniTile : null]}>
+        <Text style={[styles.miniTileText, compact ? styles.miniTileTextCompact : null, palette ? { color: palette.text } : null]}>{value ?? "-"}</Text>
       </View>
-      <View style={styles.statsRow}>
-        <StatCard label="Score" value={score} />
-        <StatCard label="Best" value={bestScore} />
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Next</Text>
-          <Text style={styles.queueValue}>{nextQueue.join(" ")}</Text>
+      {powerLabel ? <Text style={styles.powerLabel}>{powerLabel}</Text> : null}
+    </View>
+  );
+}
+
+export function HUD({
+  score,
+  bestScore,
+  currentBlock,
+  currentPowerTile,
+  nextQueue,
+  reactorEnergy,
+  bestTile,
+  compact = false,
+  onOpenHelp,
+  onRestart,
+}: HUDProps) {
+  const reactorPercent = `${Math.min(100, Math.round((reactorEnergy / REACTOR_ENERGY_MAX) * 100))}%` as `${number}%`;
+
+  return (
+    <View style={[styles.container, compact ? styles.containerCompact : null]}>
+      <View style={styles.headerRow}>
+        <View style={styles.brandWrap}>
+          <Image source={require("../../assets/images/numberdrop-logo.png")} style={[styles.logo, compact ? styles.logoCompact : null]} resizeMode="contain" />
+          <View style={styles.titleWrap}>
+            <Text style={[styles.title, compact ? styles.titleCompact : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+              Digitfall 4096
+            </Text>
+            {compact ? null : <Text style={styles.subtitle} numberOfLines={1}>Arcade Reactor</Text>}
+          </View>
         </View>
+        <View style={styles.actionRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Restart" onPress={onRestart} style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}>
+            <Text style={[styles.iconButtonText, compact ? styles.iconButtonTextCompact : null]}>R</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Help" onPress={onOpenHelp} style={[styles.iconButton, compact ? styles.iconButtonCompact : null]}>
+            <Text style={[styles.iconButtonText, compact ? styles.iconButtonTextCompact : null]}>?</Text>
+          </Pressable>
+        </View>
+      </View>
+      <View style={styles.dashboardRow}>
+        <View style={[styles.scorePlate, compact ? styles.scorePlateCompact : null]}>
+          <Text style={styles.scoreLabel}>Score</Text>
+          <Text style={styles.scoreValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{score}</Text>
+        </View>
+        <View style={styles.sideStats}>
+        <StatCard label="Best" value={bestScore} />
+          <StatCard label="Tile" value={bestTile} tone={bestTile >= 2048 ? "hot" : "neutral"} />
+        </View>
+        <MiniTile label="Active" value={currentBlock} powerTile={currentPowerTile} compact={compact} />
+      </View>
+      <View style={[styles.reactorRow, compact ? styles.reactorRowCompact : null]}>
+        <View style={styles.reactorInfo}>
+          <Text style={styles.statLabel}>Reactor</Text>
+          <Text style={styles.reactorValue}>{`${reactorEnergy}/${REACTOR_ENERGY_MAX}`}</Text>
+        </View>
+        <View style={styles.reactorTrack}>
+          <View style={[styles.reactorFill, { width: reactorPercent }]} />
+        </View>
+        <View style={styles.targetBadge}>
+          <Text style={styles.targetLabel}>4096</Text>
+        </View>
+      </View>
+      <View style={[styles.queuePanel, compact ? styles.queuePanelCompact : null]}>
+          <Text style={styles.statLabel}>Next</Text>
+          <View style={styles.queueChips}>
+            {nextQueue.map((value, index) => (
+              <View key={`${value}-${index}`} style={styles.queueChip}>
+                <Text style={styles.queueValue}>{value}</Text>
+              </View>
+            ))}
+          </View>
       </View>
     </View>
   );
@@ -44,88 +141,312 @@ export function HUD({ score, bestScore, nextQueue, onOpenHelp }: HUDProps) {
 
 const styles = StyleSheet.create({
   container: {
-    gap: theme.spacing.lg,
-    borderRadius: theme.radius.xl,
+    gap: theme.spacing.xs,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(255, 209, 153, 0.14)",
-    backgroundColor: "rgba(38, 30, 29, 0.88)",
-    padding: theme.spacing.lg,
+    borderColor: "rgba(145, 239, 255, 0.24)",
+    backgroundColor: "rgba(3, 13, 20, 0.78)",
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
     shadowColor: theme.colors.shadow,
-    shadowOpacity: 0.34,
-    shadowOffset: { width: 0, height: 16 },
-    shadowRadius: 28,
+    shadowOpacity: 0.38,
+    shadowOffset: { width: 0, height: 12 },
+    shadowRadius: 24,
     elevation: 14,
+  },
+  containerCompact: {
+    borderRadius: 16,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
   },
   headerRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
-    gap: theme.spacing.md,
+    gap: theme.spacing.sm,
   },
   titleWrap: {
     flex: 1,
-    gap: theme.spacing.xs,
+    flexShrink: 1,
+    minWidth: 0,
   },
-  eyebrow: {
-    color: theme.colors.accentSoft,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 2,
-    textTransform: "uppercase",
+  brandWrap: {
+    flex: 1,
+    flexShrink: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
+    minWidth: 0,
+  },
+  logo: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+  },
+  logoCompact: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
   },
   title: {
     color: theme.colors.textPrimary,
-    fontSize: 40,
-    lineHeight: 40,
+    flexShrink: 1,
+    fontSize: 21,
+    lineHeight: 24,
     fontWeight: "900",
   },
+  titleCompact: {
+    fontSize: 18,
+    lineHeight: 21,
+  },
   subtitle: {
-    color: theme.colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
-    maxWidth: 220,
+    color: theme.colors.accentCool,
+    fontSize: 9,
+    lineHeight: 11,
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 1.2,
   },
-  helpButton: {
-    borderRadius: theme.radius.pill,
+  iconButton: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "rgba(255, 236, 205, 0.12)",
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
+    borderColor: "rgba(127, 231, 255, 0.26)",
+    backgroundColor: "rgba(127, 231, 255, 0.09)",
   },
-  helpButtonText: {
+  iconButtonCompact: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+  },
+  iconButtonText: {
     color: theme.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: "800",
+    fontSize: 17,
+    lineHeight: 18,
+    fontWeight: "900",
   },
-  statsRow: {
+  iconButtonTextCompact: {
+    fontSize: 14,
+    lineHeight: 16,
+  },
+  dashboardRow: {
     flexDirection: "row",
+    gap: theme.spacing.xs,
+    alignItems: "stretch",
+  },
+  scorePlate: {
+    flex: 1.45,
+    minWidth: 0,
+    justifyContent: "center",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "rgba(114, 255, 205, 0.2)",
+    backgroundColor: "rgba(2, 31, 37, 0.72)",
+    paddingHorizontal: theme.spacing.md,
+    minHeight: 60,
+  },
+  scorePlateCompact: {
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: theme.spacing.sm,
+  },
+  scoreLabel: {
+    color: theme.colors.accentCool,
+    fontSize: 10,
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 1.2,
+  },
+  scoreValue: {
+    color: theme.colors.textPrimary,
+    flexShrink: 1,
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
+  },
+  sideStats: {
+    flex: 1,
+    minWidth: 0,
+    gap: theme.spacing.xs,
+  },
+  reactorRow: {
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
     gap: theme.spacing.sm,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(127, 231, 255, 0.18)",
+    backgroundColor: "rgba(2, 22, 30, 0.52)",
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+  },
+  reactorRowCompact: {
+    minHeight: 30,
+    paddingVertical: 2,
+  },
+  reactorInfo: {
+    width: 66,
+  },
+  reactorValue: {
+    color: theme.colors.accentCool,
+    fontSize: 14,
+    fontWeight: "900",
+  },
+  reactorTrack: {
+    flex: 1,
+    height: 10,
+    borderRadius: 5,
+    overflow: "hidden",
+    backgroundColor: "rgba(127, 231, 255, 0.12)",
+  },
+  reactorFill: {
+    height: "100%",
+    borderRadius: 5,
+    backgroundColor: theme.colors.accentCool,
+  },
+  targetBadge: {
+    minWidth: 52,
+    minHeight: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 122, 47, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 122, 47, 0.42)",
+  },
+  targetLabel: {
+    color: theme.colors.accentStrong,
+    fontSize: 12,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
   },
   statCard: {
     flex: 1,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderRadius: theme.radius.lg,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: "rgba(127, 231, 255, 0.14)",
+    backgroundColor: "rgba(255,255,255,0.055)",
+    borderRadius: 12,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 3,
+    minHeight: 27,
+    justifyContent: "center",
+  },
+  statCardHot: {
+    borderColor: "rgba(255, 122, 47, 0.38)",
+    backgroundColor: "rgba(255, 122, 47, 0.12)",
   },
   statLabel: {
     color: theme.colors.accentSoft,
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: "700",
     textTransform: "uppercase",
-    letterSpacing: 1.5,
+    letterSpacing: 1,
   },
   statValue: {
     color: theme.colors.textPrimary,
-    fontSize: 22,
+    fontSize: 13,
     fontWeight: "900",
-    marginTop: theme.spacing.sm,
+    fontVariant: ["tabular-nums"],
+  },
+  queuePanel: {
+    minHeight: 30,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(127, 231, 255, 0.13)",
+    backgroundColor: "rgba(255,255,255,0.045)",
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 3,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing.sm,
+  },
+  queuePanelCompact: {
+    minHeight: 26,
+    paddingVertical: 2,
+  },
+  queueChips: {
+    flexDirection: "row",
+    gap: theme.spacing.xs,
+  },
+  queueChip: {
+    minWidth: 24,
+    minHeight: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    backgroundColor: theme.colors.accent,
   },
   queueValue: {
-    color: theme.colors.textPrimary,
-    fontSize: 18,
+    color: theme.colors.textOnAccent,
+    fontSize: 12,
     fontWeight: "900",
-    marginTop: theme.spacing.sm,
+    fontVariant: ["tabular-nums"],
+  },
+  actionRow: {
+    flexDirection: "row",
+    flexShrink: 0,
+    gap: theme.spacing.xs,
+  },
+  tileWrap: {
+    borderWidth: 1,
+    borderColor: "rgba(127, 231, 255, 0.14)",
+    backgroundColor: "rgba(255,255,255,0.055)",
+    borderRadius: 18,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: 70,
+  },
+  tileWrapCompact: {
+    minWidth: 58,
+    borderRadius: 14,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  miniTile: {
+    minWidth: 32,
+    minHeight: 32,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: theme.spacing.xs,
+    backgroundColor: theme.colors.emptyTile,
+  },
+  miniTileCompact: {
+    minWidth: 28,
+    minHeight: 28,
+    borderRadius: 9,
+  },
+  powerMiniTile: {
+    borderWidth: 2,
+    borderColor: theme.colors.accentCool,
+    shadowColor: theme.colors.accentCool,
+    shadowOpacity: 0.45,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 10,
+  },
+  powerLabel: {
+    color: theme.colors.accentCool,
+    fontSize: 9,
+    lineHeight: 11,
+    fontWeight: "900",
+    marginTop: 2,
+    textTransform: "uppercase",
+  },
+  miniTileText: {
+    color: theme.colors.textPrimary,
+    fontSize: 16,
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
+  },
+  miniTileTextCompact: {
+    fontSize: 14,
   },
 });

@@ -45,19 +45,14 @@ function isValidBalanceConfig(value: unknown): value is BalanceConfig {
     return false;
   }
 
-  const twoWeight = spawnWeights[2];
-  const fourWeight = spawnWeights[4];
-  const eightWeight = spawnWeights[8];
+  const weights = Object.values(spawnWeights);
+  const validWeights = weights.filter(isValidSpawnWeight);
 
-  if (
-    !isValidSpawnWeight(twoWeight) ||
-    !isValidSpawnWeight(fourWeight) ||
-    !isValidSpawnWeight(eightWeight)
-  ) {
+  if (weights.length === 0 || validWeights.length !== weights.length) {
     return false;
   }
 
-  const totalWeight = twoWeight + fourWeight + eightWeight;
+  const totalWeight = validWeights.reduce((total, weight) => total + weight, 0);
 
   return (
     Math.abs(totalWeight - EXPECTED_TOTAL_WEIGHT) <= TOTAL_WEIGHT_TOLERANCE

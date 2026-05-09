@@ -14,24 +14,24 @@ type HowToPlaySheetProps = {
 
 const sections: HelpSection[] = [
   {
-    title: "1. Pick a column",
-    body: "Tap a column to line up the active number, then drop it into the lane that sets up your next merge.",
-    tip: "Tip: Use the outside columns as temporary storage when the center is getting crowded.",
+    title: "1. Aim at a lane",
+    body: "Tap any lane on the board. The glowing landing cell shows exactly where the active tile will appear.",
+    tip: "Tip: If you cannot see the glow, tap another lane and watch the highlight move.",
   },
   {
-    title: "2. Match and merge",
-    body: "When matching numbers touch after a drop, they merge into a higher value. A good placement can trigger another merge right after it.",
-    tip: "Tip: Stack equal values vertically so one drop can start a longer chain reaction.",
+    title: "2. Press Drop",
+    body: "The tile lands in the lowest open slot of the selected lane. Build connected groups without choking the reactor grid.",
+    tip: "Tip: Swipe down on the board to drop quickly into the lane under your finger.",
   },
   {
-    title: "3. Watch the next queue",
-    body: "The queue tells you which numbers are coming next, so each turn should set up both the current merge and the turn after it.",
-    tip: "Tip: Watch the next queue and avoid spending your only open lane on a weak merge if a better combo is one move away.",
+    title: "3. Fuse matching numbers",
+    body: "Equal numbers fuse when they touch vertically or horizontally. Connected groups merge in one burst.",
+    tip: "Example: any connected pair of 2s becomes 4. Push toward the 4096 target.",
   },
   {
-    title: "4. Avoid topping out",
-    body: "The run ends when you can no longer place a new block safely. Keep the board breathing so you always have space for awkward numbers.",
-    tip: "Tip: Clear height before chasing a big combo if one column is close to the top.",
+    title: "4. Charge the reactor",
+    body: "Merges fill Reactor Energy. When full, the active tile gains a power like Pulse, Blast, or +2 Sec.",
+    tip: "Tip: Use power tiles to keep chains alive during the final time bonus window.",
   },
 ];
 
@@ -48,7 +48,7 @@ export function HowToPlaySheet({ visible, onClose }: HowToPlaySheetProps) {
           <View style={styles.headerText}>
             <Text style={styles.eyebrow}>Guide</Text>
             <Text style={styles.title}>How to Play</Text>
-            <Text style={styles.subtitle}>A quick rules refresher before your next run.</Text>
+            <Text style={styles.subtitle}>Aim, drop, and watch the landing cell. The board teaches the move.</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Close help" onPress={onClose} style={styles.closeButton}>
             <Text style={styles.closeButtonText}>Close</Text>
@@ -65,7 +65,7 @@ export function HowToPlaySheet({ visible, onClose }: HowToPlaySheetProps) {
           <View style={styles.proTipCard}>
             <Text style={styles.proTipTitle}>Pro tip</Text>
             <Text style={styles.proTipBody}>
-              Bigger scores come from preserving shape, not from forcing every merge immediately. Build stable stacks, then cash in the chain.
+              The best move is usually the one that creates a connected group now and leaves a landing lane for the next tile.
             </Text>
           </View>
         </ScrollView>
@@ -85,11 +85,11 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: "78%",
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
     borderWidth: 1,
     borderColor: "rgba(255, 220, 172, 0.14)",
-    backgroundColor: "#261f1e",
+    backgroundColor: "rgba(13, 12, 13, 0.98)",
     paddingTop: theme.spacing.lg,
     paddingHorizontal: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
