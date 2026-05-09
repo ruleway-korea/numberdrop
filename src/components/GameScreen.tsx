@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Image, ImageBackground, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ImageBackground, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Board } from "@/components/Board";
+import { CountdownOverlay } from "@/components/CountdownOverlay";
 import { FXLayer } from "@/components/FXLayer";
 import { HowToPlaySheet } from "@/components/HowToPlaySheet";
 import { HUD } from "@/components/HUD";
 import { ResultModal } from "@/components/ResultModal";
+import { StartOverlay } from "@/components/StartOverlay";
 import { theme } from "@/constants/theme";
 import { useGameActions } from "@/features/game/useGameActions";
 import { useGameFeedback } from "@/features/game/useGameFeedback";
@@ -135,28 +137,8 @@ export function GameScreen() {
           />
         </View>
         <FXLayer />
-        {coachVisible ? (
-          <View pointerEvents="box-none" style={styles.coachOverlay}>
-            <View style={styles.coachCard}>
-              <Image source={require("../../assets/images/numberdrop-logo.png")} style={styles.coachLogo} resizeMode="contain" />
-              <Text style={styles.coachTitle}>Digitfall 4096</Text>
-              <Text style={styles.coachText}>Choose a lane, swipe down, and fuse connected numbers before the reactor timer burns out.</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Start game"
-                onPress={playStartCountdown}
-                style={styles.coachButton}
-              >
-                <Text style={styles.coachButtonText}>Start</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-        {isStarting ? (
-          <View pointerEvents="auto" style={styles.startOverlay}>
-            <Text style={[styles.startCue, startCue === "GO" ? styles.startCueGo : null]}>{startCue}</Text>
-          </View>
-        ) : null}
+        {coachVisible ? <StartOverlay onStart={playStartCountdown} /> : null}
+        {isStarting && startCue ? <CountdownOverlay cue={startCue} /> : null}
         <HowToPlaySheet visible={helpVisible} onClose={() => setHelpVisible(false)} />
         <ResultModal
           visible={phase === "gameOver" && !isStarting}
@@ -196,79 +178,5 @@ const styles = StyleSheet.create({
   contentCompact: {
     gap: theme.spacing.xs,
     padding: theme.spacing.xs,
-  },
-  coachOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: theme.spacing.lg,
-  },
-  startOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(3, 3, 5, 0.58)",
-  },
-  startCue: {
-    color: theme.colors.textPrimary,
-    fontSize: 92,
-    lineHeight: 104,
-    fontWeight: "900",
-    textShadowColor: "rgba(255, 184, 67, 0.86)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 22,
-    fontVariant: ["tabular-nums"],
-  },
-  startCueGo: {
-    color: theme.colors.accent,
-    fontSize: 78,
-  },
-  coachCard: {
-    width: "100%",
-    maxWidth: 340,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: "rgba(127, 231, 255, 0.34)",
-    backgroundColor: "rgba(2, 17, 25, 0.94)",
-    padding: theme.spacing.xl,
-    gap: theme.spacing.md,
-    alignItems: "center",
-    shadowColor: theme.colors.shadow,
-    shadowOpacity: 0.35,
-    shadowOffset: { width: 0, height: 16 },
-    shadowRadius: 28,
-    elevation: 20,
-  },
-  coachLogo: {
-    width: 96,
-    height: 96,
-    borderRadius: 24,
-  },
-  coachTitle: {
-    color: theme.colors.textPrimary,
-    fontSize: 28,
-    lineHeight: 32,
-    fontWeight: "900",
-    textAlign: "center",
-  },
-  coachText: {
-    color: theme.colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  coachButton: {
-    alignSelf: "stretch",
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.accent,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-  },
-  coachButtonText: {
-    color: theme.colors.textOnAccent,
-    fontSize: 15,
-    fontWeight: "900",
-    textAlign: "center",
   },
 });
