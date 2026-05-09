@@ -1,30 +1,35 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import type { StyleProp, TextStyle, ViewStyle } from "react-native";
+import type { PressableProps, PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { theme } from "@/constants/theme";
 
-type VaultButtonProps = {
+type VaultButtonProps = Omit<PressableProps, "children"> & {
   label: string;
-  onPress: () => void;
-  accessibilityLabel?: string;
   compact?: boolean;
-  style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
 };
 
 export function VaultButton({
   label,
-  onPress,
   accessibilityLabel,
+  accessibilityRole,
   compact = false,
   style,
   textStyle,
+  ...pressableProps
 }: VaultButtonProps) {
+  const getButtonStyle = (state: PressableStateCallbackType): StyleProp<ViewStyle> => [
+    styles.button,
+    compact ? styles.buttonCompact : null,
+    state.pressed ? styles.buttonPressed : null,
+    typeof style === "function" ? style(state) : style,
+  ];
+
   return (
     <Pressable
-      accessibilityRole="button"
+      {...pressableProps}
+      accessibilityRole={accessibilityRole ?? "button"}
       accessibilityLabel={accessibilityLabel ?? label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.button, compact ? styles.buttonCompact : null, pressed ? styles.buttonPressed : null, style]}
+      style={getButtonStyle}
     >
       <Text style={[styles.label, compact ? styles.labelCompact : null, textStyle]}>{label}</Text>
     </Pressable>
